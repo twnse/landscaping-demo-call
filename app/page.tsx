@@ -122,10 +122,7 @@ const GOLD_LIGHT = "#f5c542";
 const CREAM = "#fdf9ef";
 
 const goldText = {
-  background: `linear-gradient(92deg, #e8890c 0%, #d9480f 45%, #c2255c 100%)`,
-  WebkitBackgroundClip: "text",
-  backgroundClip: "text",
-  color: "transparent",
+  color: "#c2255c",
 } as const;
 
 const glassPanel = {
