@@ -122,7 +122,7 @@ const GOLD_LIGHT = "#f5c542";
 const CREAM = "#fdf9ef";
 
 const goldText = {
-  background: `linear-gradient(92deg, #f59f00 0%, ${GOLD} 35%, #e8590c 70%, #c92a2a 100%)`,
+  background: `linear-gradient(92deg, #e8890c 0%, #d9480f 45%, #c2255c 100%)`,
   WebkitBackgroundClip: "text",
   backgroundClip: "text",
   color: "transparent",
@@ -376,8 +376,8 @@ export default function LandscapingDemoCallPage() {
         }
         @media (max-width: 880px) {
           .ma-hero { flex-direction: column; }
-          .ma-hero-art { order: -1; flex: none; width: 100%; height: 78vh; min-height: 0; }
-          .ma-hero-art img.ma-scene { object-position: 50% 20%; }
+          .ma-hero-art { order: -1; flex: none; width: 100%; height: auto; aspect-ratio: 2 / 3; min-height: 0; }
+          .ma-hero-art img.ma-scene { object-position: 50% 50%; }
           .ma-hero-art .ma-art-shade {
             background:
               linear-gradient(0deg, #fdeeda 0%, rgba(253,238,218,0) 26%),
