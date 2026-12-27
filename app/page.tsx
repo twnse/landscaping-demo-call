@@ -381,8 +381,21 @@ export default function LandscapingDemoCallPage() {
             track.attach(hostVideoRef.current);
             setHostVideo(true);
           }
+          if (track.kind === Track.Kind.Audio) {
+            // Rosa's voice: an audio track plays NOTHING until it is
+            // attached to an element — this was missing, so she was
+            // visible but mute on the visitor's side.
+            const el = track.attach();
+            el.style.display = "none";
+            document.body.appendChild(el);
+          }
         }
       );
+      room.on(RoomEvent.TrackUnsubscribed, (track: RemoteTrack) => {
+        if (track.kind === Track.Kind.Audio) {
+          track.detach().forEach((el) => el.remove());
+        }
+      });
       room.on(RoomEvent.Disconnected, () => {
         if (roomRef.current === room) {
           roomRef.current = null;
@@ -390,6 +403,7 @@ export default function LandscapingDemoCallPage() {
         }
       });
       await room.connect(data.serverUrl, data.participantToken);
+      await room.startAudio().catch(() => {});
       await room.localParticipant.setCameraEnabled(true);
       await room.localParticipant.setMicrophoneEnabled(true);
       const camPub = room.localParticipant.getTrackPublication(
