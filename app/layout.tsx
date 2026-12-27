@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 export const metadata = {
-  title: "MONTE ALEGRE LANDSCAPING AND HARDSCAPING — Demo Call",
+  title: "MONTE ALEGRE CALL",
   description:
     "Live demo: Rosa measures your lawn from satellite view and prices your service on the call.",
 };
