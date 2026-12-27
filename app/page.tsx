@@ -23,8 +23,12 @@ import {
  * Landing design: a full-bleed scene built on Naydu's approved art —
  * Garden Rosa (her kept image) fills the hero, and the final Monte
  * Alegre logo (flowers + red rose) sits in a cream plaque inside the
- * glass call panel, directly above the Start button, where Naydu
- * pointed: "right there what it says start the demo call, put the logo."
+ * call card, directly above the Start button, where Naydu pointed:
+ * "right there what it says start the demo call, put the logo."
+ * Palette is pulled from the logo itself — warm cream, gold sun, warm
+ * stone, a whisper of the rose; green is only an accent (her wordmark
+ * green for the headline, the Start button). Type echoes her logo:
+ * Playfair Display serif headlines, Manrope for the rest.
  */
 
 type Lang = "en" | "es";
@@ -122,19 +126,52 @@ const GOLD_LIGHT = "#f5c542";
 const CREAM = "#fdf9ef";
 
 const goldText = {
-  color: "#c2255c",
+  background: `linear-gradient(92deg, ${GOLD_LIGHT} 10%, ${GOLD} 55%, #ffe9a8 90%)`,
+  WebkitBackgroundClip: "text",
+  backgroundClip: "text",
+  color: "transparent",
 } as const;
 
 const glassPanel = {
   background:
-    "linear-gradient(150deg, rgba(255,255,255,0.88) 0%, rgba(255,244,222,0.86) 100%)",
+    "linear-gradient(150deg, rgba(13,36,21,0.88) 0%, rgba(7,20,11,0.82) 100%)",
   backdropFilter: "blur(14px)",
   WebkitBackdropFilter: "blur(14px)",
   border: "1px solid rgba(212,160,23,0.45)",
   borderRadius: 22,
   boxShadow:
-    "0 24px 60px rgba(122,72,20,0.28), inset 0 1px 0 rgba(255,255,255,0.7)",
+    "0 24px 60px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08)",
 } as const;
+
+/* Landing hero only (Naydu, Dec 27: not green-on-green — the warm colors
+   come from her logo: cream, gold sun, warm stone, a whisper of the rose.
+   Green survives as an accent: the deep monte green of her wordmark and
+   the Start button). */
+const INK_GREEN = "#0c4a2a"; // monte green, from her logo's wordmark
+const INK_BODY = "#41493c"; // warm stone-charcoal for copy on cream
+const BRONZE = "#96700f"; // deepened gold, readable for small text on cream
+
+const heroGoldText = {
+  background:
+    "linear-gradient(94deg, #8a5f00 0%, #c1920f 45%, #e9bc45 72%, #a87400 100%)",
+  WebkitBackgroundClip: "text",
+  backgroundClip: "text",
+  color: "transparent",
+} as const;
+
+const warmCard = {
+  background:
+    "linear-gradient(155deg, rgba(255,255,252,0.97) 0%, rgba(252,246,231,0.95) 58%, rgba(247,236,210,0.95) 100%)",
+  backdropFilter: "blur(14px)",
+  WebkitBackdropFilter: "blur(14px)",
+  border: "1px solid rgba(178,141,52,0.55)",
+  borderRadius: 24,
+  boxShadow:
+    "0 30px 60px rgba(101,72,14,0.25), 0 4px 14px rgba(101,72,14,0.12), inset 0 1px 0 rgba(255,255,255,0.95)",
+} as const;
+
+const DISPLAY_FONT =
+  "var(--font-display), 'Playfair Display', Georgia, 'Times New Roman', serif";
 
 export default function LandscapingDemoCallPage() {
   const [lang, setLang] = useState<Lang>("en");
@@ -272,20 +309,23 @@ export default function LandscapingDemoCallPage() {
             borderRadius: 999,
             border:
               lang === l
-                ? "1px solid rgba(245,197,66,0.9)"
-                : "1px solid rgba(122,72,20,0.35)",
+                ? "1px solid rgba(12,74,42,0.65)"
+                : "1px solid rgba(146,118,54,0.5)",
             background:
               lang === l
-                ? "linear-gradient(180deg, #4dabf7, #1971c2)"
-                : "rgba(255,255,255,0.65)",
+                ? "linear-gradient(180deg, #175c33, #0c4525)"
+                : "rgba(255,253,247,0.85)",
             backdropFilter: "blur(8px)",
             WebkitBackdropFilter: "blur(8px)",
-            color: lang === l ? "#ffffff" : "#5b4632",
+            color: lang === l ? "#fdf6df" : "#57431c",
             cursor: inCall ? "default" : "pointer",
             fontWeight: 800,
             fontSize: 14,
             letterSpacing: 0.6,
-            boxShadow: lang === l ? "0 6px 18px rgba(25,113,194,0.45)" : "none",
+            boxShadow:
+              lang === l
+                ? "0 6px 18px rgba(12,74,42,0.4)"
+                : "0 4px 12px rgba(101,72,14,0.18)",
           }}
         >
           {l === "en" ? "EN" : "ES"}
@@ -320,11 +360,10 @@ export default function LandscapingDemoCallPage() {
           display: flex;
           min-height: 100vh;
           background:
-            radial-gradient(900px 520px at 12% -8%, rgba(245,197,66,0.55) 0%, rgba(245,197,66,0) 55%),
-            radial-gradient(760px 560px at 96% 108%, rgba(201,42,42,0.20) 0%, rgba(201,42,42,0) 55%),
-            radial-gradient(700px 500px at 55% 115%, rgba(43,131,198,0.18) 0%, rgba(43,131,198,0) 55%),
-            radial-gradient(620px 420px at 88% -12%, rgba(190,90,200,0.16) 0%, rgba(190,90,200,0) 55%),
-            linear-gradient(155deg, #fff8e7 0%, #fdeeda 52%, #fbe7d2 100%);
+            radial-gradient(900px 520px at 8% -10%, rgba(245,197,66,0.38) 0%, rgba(245,197,66,0) 55%),
+            radial-gradient(760px 560px at 28% 115%, rgba(201,42,42,0.10) 0%, rgba(201,42,42,0) 55%),
+            radial-gradient(700px 500px at 95% 110%, rgba(212,160,23,0.20) 0%, rgba(212,160,23,0) 55%),
+            linear-gradient(155deg, #fdf8ec 0%, #f7ecd2 52%, #f0dfba 100%);
           overflow: hidden;
         }
         .ma-hero-art {
@@ -345,9 +384,9 @@ export default function LandscapingDemoCallPage() {
           position: absolute;
           inset: 0;
           background:
-            linear-gradient(90deg, #fdeeda 0%, rgba(253,238,218,0.55) 7%, rgba(253,238,218,0) 26%),
-            linear-gradient(0deg, rgba(122,72,20,0.18) 0%, rgba(122,72,20,0) 22%),
-            linear-gradient(180deg, rgba(255,248,231,0.25) 0%, rgba(255,248,231,0) 16%);
+            linear-gradient(90deg, #f3e7cb 0%, rgba(243,231,203,0.45) 6%, rgba(243,231,203,0) 22%),
+            linear-gradient(0deg, rgba(5,15,8,0.35) 0%, rgba(5,15,8,0) 20%),
+            linear-gradient(180deg, rgba(5,15,8,0.28) 0%, rgba(5,15,8,0) 15%);
         }
         .ma-hero-content {
           flex: 1 1 54%;
@@ -373,12 +412,12 @@ export default function LandscapingDemoCallPage() {
         }
         @media (max-width: 880px) {
           .ma-hero { flex-direction: column; }
-          .ma-hero-art { order: -1; flex: none; width: 100%; height: auto; aspect-ratio: 2 / 3; min-height: 0; }
-          .ma-hero-art img.ma-scene { object-position: 50% 50%; }
+          .ma-hero-art { order: -1; flex: none; width: 100%; height: 78vh; min-height: 0; }
+          .ma-hero-art img.ma-scene { object-position: 50% 20%; }
           .ma-hero-art .ma-art-shade {
             background:
-              linear-gradient(0deg, #fdeeda 0%, rgba(253,238,218,0) 26%),
-              linear-gradient(180deg, rgba(255,248,231,0.30) 0%, rgba(255,248,231,0) 26%);
+              linear-gradient(0deg, #f3e7cb 0%, rgba(243,231,203,0) 26%),
+              linear-gradient(180deg, rgba(5,15,8,0.40) 0%, rgba(5,15,8,0) 26%);
           }
           .ma-hero-content { padding: 30px 22px 48px; }
         }
@@ -394,39 +433,99 @@ export default function LandscapingDemoCallPage() {
             <div style={{ maxWidth: 660 }}>
               <div
                 style={{
-                  color: "#c92a2a",
-                  fontWeight: 800,
-                  fontSize: "clamp(12px, 1.6vw, 15px)",
-                  letterSpacing: 3.2,
-                  textTransform: "uppercase",
-                  marginBottom: 10,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 12,
+                  marginBottom: 16,
                 }}
               >
-                MONTE ALEGRE LANDSCAPING AND HARDSCAPING
+                <span
+                  aria-hidden
+                  style={{
+                    width: 36,
+                    height: 2,
+                    background:
+                      "linear-gradient(90deg, #c1920f, rgba(193,146,15,0))",
+                    borderRadius: 2,
+                    flex: "0 0 auto",
+                  }}
+                />
+                <span
+                  style={{
+                    color: BRONZE,
+                    fontWeight: 800,
+                    fontSize: "clamp(11.5px, 1.4vw, 14.5px)",
+                    letterSpacing: 3.4,
+                    textTransform: "uppercase",
+                  }}
+                >
+                  MONTE ALEGRE LANDSCAPING AND HARDSCAPING
+                </span>
               </div>
               <h1
                 style={{
                   margin: 0,
-                  fontSize: "clamp(54px, 7.2vw, 96px)",
-                  fontWeight: 900,
-                  lineHeight: 0.94,
-                  letterSpacing: -1.5,
-                  color: "#2e2019",
-                  textShadow: "0 2px 0 rgba(255,255,255,0.6), 0 10px 30px rgba(122,72,20,0.18)",
+                  fontFamily: DISPLAY_FONT,
+                  fontSize: "clamp(50px, 6.6vw, 92px)",
+                  fontWeight: 700,
+                  lineHeight: 1.04,
+                  letterSpacing: "0.01em",
+                  color: INK_GREEN,
                 }}
               >
                 MONTE ALEGRE
                 <br />
-                <span style={goldText}>CALL</span>
+                <span style={{ ...heroGoldText, letterSpacing: "0.13em" }}>
+                  CALL
+                </span>
               </h1>
+              {/* Divider borrowed from her logo: gold hairlines, red rose */}
+              <div
+                aria-hidden
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  marginTop: 24,
+                  maxWidth: 300,
+                }}
+              >
+                <span
+                  style={{
+                    flex: "1 1 auto",
+                    height: 1,
+                    background:
+                      "linear-gradient(90deg, rgba(178,141,52,0), rgba(178,141,52,0.75))",
+                  }}
+                />
+                <span
+                  style={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: "50%",
+                    background:
+                      "radial-gradient(circle at 35% 32%, #e85d6a, #b3273a 72%)",
+                    boxShadow: "0 1px 5px rgba(179,39,58,0.5)",
+                    flex: "0 0 auto",
+                  }}
+                />
+                <span
+                  style={{
+                    flex: "1 1 auto",
+                    height: 1,
+                    background:
+                      "linear-gradient(90deg, rgba(178,141,52,0.75), rgba(178,141,52,0))",
+                  }}
+                />
+              </div>
               <p
                 style={{
                   margin: "20px 0 0",
-                  fontSize: "clamp(18px, 2.2vw, 24px)",
+                  fontSize: "clamp(18px, 2vw, 22.5px)",
                   fontWeight: 600,
-                  lineHeight: 1.35,
-                  color: "#6d4c33",
-                  maxWidth: 540,
+                  lineHeight: 1.45,
+                  color: INK_BODY,
+                  maxWidth: 520,
                 }}
               >
                 {t.tagline}
@@ -434,9 +533,9 @@ export default function LandscapingDemoCallPage() {
 
               <div
                 style={{
-                  ...glassPanel,
-                  marginTop: 30,
-                  padding: "22px 24px",
+                  ...warmCard,
+                  marginTop: 32,
+                  padding: "24px 26px",
                   maxWidth: 560,
                 }}
               >
@@ -446,7 +545,7 @@ export default function LandscapingDemoCallPage() {
                     fontSize: 16.5,
                     lineHeight: 1.5,
                     fontWeight: 600,
-                    color: "#3d2b1f",
+                    color: "#2f3d2b",
                     display: "flex",
                     gap: 10,
                     alignItems: "flex-start",
@@ -462,7 +561,7 @@ export default function LandscapingDemoCallPage() {
                       borderRadius: "50%",
                       background:
                         "radial-gradient(circle at 35% 35%, #ff8a8a, #c92a2a 70%)",
-                      boxShadow: "0 0 0 3px rgba(201,42,42,0.3)",
+                      boxShadow: "0 0 0 3px rgba(201,42,42,0.22)",
                     }}
                   />
                   {t.cameraNote}
@@ -472,7 +571,7 @@ export default function LandscapingDemoCallPage() {
                 <div
                   style={{
                     textAlign: "center",
-                    marginTop: 20,
+                    marginTop: 22,
                   }}
                 >
                   <div
@@ -482,7 +581,7 @@ export default function LandscapingDemoCallPage() {
                       borderRadius: 18,
                       padding: "8px 16px 4px",
                       boxShadow:
-                        "0 14px 34px rgba(122,72,20,0.30), 0 0 0 1px rgba(212,160,23,0.55)",
+                        "0 12px 26px rgba(101,72,14,0.22), 0 0 0 1px rgba(212,160,23,0.55)",
                     }}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -494,7 +593,15 @@ export default function LandscapingDemoCallPage() {
                   </div>
                 </div>
                 {paused === null ? (
-                  <p style={{ marginBottom: 0 }}>…</p>
+                  <p
+                    style={{
+                      marginBottom: 0,
+                      color: "#7a6a4d",
+                      fontWeight: 700,
+                    }}
+                  >
+                    …
+                  </p>
                 ) : paused ? (
                   <p
                     style={{
@@ -502,7 +609,7 @@ export default function LandscapingDemoCallPage() {
                       fontWeight: 900,
                       fontSize: 22,
                       letterSpacing: 0.3,
-                      color: "#c92a2a",
+                      color: BRONZE,
                     }}
                   >
                     {t.comingSoon}
@@ -514,9 +621,9 @@ export default function LandscapingDemoCallPage() {
                       marginTop: 20,
                       width: "100%",
                       background:
-                        "linear-gradient(180deg, #f76707 0%, #e8590c 48%, #c92a2a 100%)",
+                        "linear-gradient(180deg, #35a852 0%, #1e7a3c 55%, #146032 100%)",
                       color: "#ffffff",
-                      border: "1px solid rgba(255,255,255,0.25)",
+                      border: "1px solid rgba(20,96,50,0.55)",
                       borderRadius: 14,
                       padding: "17px 26px",
                       fontSize: 20,
@@ -524,7 +631,7 @@ export default function LandscapingDemoCallPage() {
                       letterSpacing: 0.4,
                       cursor: "pointer",
                       boxShadow:
-                        "0 16px 34px rgba(201,42,42,0.45), inset 0 1px 0 rgba(255,255,255,0.35)",
+                        "0 16px 32px rgba(20,96,50,0.38), inset 0 1px 0 rgba(255,255,255,0.35)",
                       textShadow: "0 1px 3px rgba(0,0,0,0.35)",
                     }}
                   >
@@ -533,7 +640,7 @@ export default function LandscapingDemoCallPage() {
                 )}
                 {message && (
                   <p
-                    style={{ color: "#c92a2a", fontWeight: 700, marginBottom: 0 }}
+                    style={{ color: "#b3261e", fontWeight: 700, marginBottom: 0 }}
                   >
                     {message}
                   </p>
@@ -579,7 +686,7 @@ export default function LandscapingDemoCallPage() {
                 background: CREAM,
                 borderRadius: 12,
                 padding: "5px 12px 2px",
-                boxShadow: "0 8px 22px rgba(122,72,20,0.30)",
+                boxShadow: "0 8px 22px rgba(0,0,0,0.45)",
               }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -595,14 +702,14 @@ export default function LandscapingDemoCallPage() {
                   fontSize: 19,
                   fontWeight: 900,
                   letterSpacing: 0.4,
-                  color: "#2e2019",
+                  color: "#ffffff",
                 }}
               >
                 MONTE ALEGRE <span style={goldText}>CALL</span>
               </div>
               <div
                 style={{
-                  color: GOLD,
+                  color: GOLD_LIGHT,
                   fontSize: 11.5,
                   fontWeight: 800,
                   letterSpacing: 2.2,
@@ -652,7 +759,7 @@ export default function LandscapingDemoCallPage() {
                       position: "relative",
                       height: "100%",
                       background:
-                        "radial-gradient(120% 90% at 50% 0%, #fff3d9 0%, #f7e3c2 70%)",
+                        "radial-gradient(120% 90% at 50% 0%, #1d4229 0%, #0a1f12 70%)",
                     }}
                   >
                     {/* Poster = Garden Rosa WITH the shirt logo, shown whole
@@ -773,7 +880,7 @@ export default function LandscapingDemoCallPage() {
                     padding: "12px 14px",
                     borderRadius: 12,
                     border: "1px solid rgba(212,160,23,0.4)",
-                    background: "linear-gradient(160deg, rgba(58,36,24,0.94), rgba(36,22,17,0.94))",
+                    background: "rgba(6,18,10,0.75)",
                     color: "#f2f7f2",
                     fontSize: 15,
                   }}
@@ -799,8 +906,8 @@ export default function LandscapingDemoCallPage() {
                 <button
                   onClick={() => void endCall()}
                   style={{
-                    background: "rgba(255,255,255,0.7)",
-                    color: "#c92a2a",
+                    background: "rgba(6,18,10,0.55)",
+                    color: "#ffa8a8",
                     border: "1px solid #c92a2a",
                     borderRadius: 12,
                     padding: "12px 20px",
@@ -822,17 +929,17 @@ export default function LandscapingDemoCallPage() {
               }}
             >
               <div
-                style={{ fontWeight: 900, fontSize: 18, color: "#2e2019" }}
+                style={{ fontWeight: 900, fontSize: 18, color: "#ffffff" }}
               >
                 {t.board}
               </div>
-              {!board && <p style={{ color: "#6d4c33" }}>{t.waiting}</p>}
+              {!board && <p style={{ color: "#cfe3d2" }}>{t.waiting}</p>}
               {board?.address && (
                 <div style={{ marginTop: 12 }}>
                   <div
                     style={{
                       fontSize: 12,
-                      color: GOLD,
+                      color: GOLD_LIGHT,
                       fontWeight: 800,
                       letterSpacing: 1.4,
                     }}
@@ -845,7 +952,7 @@ export default function LandscapingDemoCallPage() {
                 </div>
               )}
               {board?.measuring && (
-                <p style={{ fontWeight: 800, color: "#c92a2a" }}>
+                <p style={{ fontWeight: 800, color: "#ffd43b" }}>
                   {t.measuring}
                 </p>
               )}
@@ -854,7 +961,7 @@ export default function LandscapingDemoCallPage() {
                   <div
                     style={{
                       fontSize: 12,
-                      color: GOLD,
+                      color: GOLD_LIGHT,
                       fontWeight: 800,
                       letterSpacing: 1.4,
                     }}
@@ -866,7 +973,7 @@ export default function LandscapingDemoCallPage() {
                     <span style={{ fontSize: 15 }}>{t.sqft}</span>
                   </div>
                   {board.measurement.verify_on_site && (
-                    <div style={{ color: "#c92a2a", fontWeight: 600 }}>
+                    <div style={{ color: "#ffd43b", fontWeight: 600 }}>
                       {t.verify}
                     </div>
                   )}
@@ -874,14 +981,14 @@ export default function LandscapingDemoCallPage() {
               )}
               {board?.measurement?.status === "failed" &&
                 board.measurement.note && (
-                  <p style={{ color: "#c92a2a" }}>{board.measurement.note}</p>
+                  <p style={{ color: "#ffd43b" }}>{board.measurement.note}</p>
                 )}
               {board?.quote && (
                 <div style={{ marginTop: 14 }}>
                   <div
                     style={{
                       fontSize: 12,
-                      color: GOLD,
+                      color: GOLD_LIGHT,
                       fontWeight: 800,
                       letterSpacing: 1.4,
                     }}
@@ -896,7 +1003,7 @@ export default function LandscapingDemoCallPage() {
                     {board.quote.area_charge}
                   </div>
                   {board.quote.minimum_applied && (
-                    <div style={{ color: "#c92a2a" }}>{t.minimum}</div>
+                    <div style={{ color: "#ffd43b" }}>{t.minimum}</div>
                   )}
                   <div style={{ fontSize: 26, fontWeight: 900, marginTop: 4 }}>
                     {t.total}: {board.quote.total}
