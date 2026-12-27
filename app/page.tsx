@@ -20,15 +20,14 @@ import {
  * through the same chat channel. Calls are PAUSED until Naydu opens them:
  * the token route fails closed and this page shows its Coming Soon state.
  *
- * Landing design: a full-bleed scene built on Naydu's approved art —
- * Garden Rosa (her kept image) fills the hero, and the final Monte
- * Alegre logo (flowers + red rose) sits in a cream plaque inside the
- * call card, directly above the Start button, where Naydu pointed:
- * "right there what it says start the demo call, put the logo."
- * Palette is pulled from the logo itself — warm cream, gold sun, warm
- * stone, a whisper of the rose; green is only an accent (her wordmark
- * green for the headline, the Start button). Type echoes her logo:
- * Playfair Display serif headlines, Manrope for the rest.
+ * Landing design (Dec 27 rebuild): a real-business page, modeled on
+ * real Georgia landscaping company sites — flat warm cream, a photo
+ * hero with Garden Rosa (her kept art, as-is), the final Monte Alegre
+ * logo on its cream plaque inside the call card directly above the
+ * Start button, then plain sections below: services with real photos,
+ * how the call works, areas served, footer. No gradients, no glass —
+ * printed-brochure confidence. Type echoes her logo: Playfair Display
+ * serif headlines, Manrope for the rest.
  */
 
 type Lang = "en" | "es";
@@ -86,6 +85,40 @@ const COPY = {
     send: "Send",
     pausedMsg: "Demo calls are paused right now.",
     failedMsg: "The call could not be started. Please try again.",
+    servicesEyebrow: "WHAT WE DO",
+    servicesTitle: "Our Services",
+    svcLawn: "Lawn Care",
+    svcLawnText:
+      "Mowing, edging and seasonal cleanups on a regular schedule, so the yard always looks kept.",
+    svcHard: "Hardscaping",
+    svcHardText:
+      "Retaining walls, stone borders and built features that hold up to Georgia clay and summer storms.",
+    svcBeds: "Garden & Flower Beds",
+    svcBedsText:
+      "Fresh mulch, trimmed shrubs and seasonal color, planted where it will actually thrive.",
+    svcPatio: "Patios & Stone Paths",
+    svcPatioText:
+      "Paver patios and stone walkways that turn the yard into a place you use every day.",
+    howTitle: "How the Call Works",
+    step1Title: "Meet Rosa on video",
+    step1Text:
+      "Tap the button above and talk face to face. Tell Rosa what the yard needs and show her on camera.",
+    step2Title: "She measures from satellite",
+    step2Text:
+      "Rosa pulls up the satellite view of your home and measures the lawn live, while you watch.",
+    step3Title: "Priced on the call",
+    step3Text:
+      "You hear the price on the spot and book the work — no waiting days for a callback or a quote in the mail.",
+    howNote:
+      "Most calls take about fifteen minutes. Keep your camera on so Rosa can see the yard with you.",
+    areaTitle: "Areas We Serve",
+    areaText:
+      "Monte Alegre is based in Canton, Georgia, and serves Woodstock, Holly Springs, Ball Ground, Waleska, Acworth, Kennesaw and Marietta — and the neighborhoods in between.",
+    footerName: "MONTE ALEGRE LANDSCAPING AND HARDSCAPING",
+    footerLine:
+      "Lawn care, hardscaping, garden beds, patios and stone paths.",
+    footerPlace: "Canton, Georgia",
+    qrCaption: "Scan to take this page to your phone",
   },
   es: {
     tagline: "Cuidado del césped, medido en vivo por satélite — con precio en la llamada.",
@@ -116,6 +149,40 @@ const COPY = {
     send: "Enviar",
     pausedMsg: "Las llamadas de demostración están en pausa ahora.",
     failedMsg: "La llamada no pudo iniciar. Inténtelo de nuevo.",
+    servicesEyebrow: "LO QUE HACEMOS",
+    servicesTitle: "Nuestros Servicios",
+    svcLawn: "Cuidado del Césped",
+    svcLawnText:
+      "Corte, bordes y limpiezas de temporada en un horario regular, para que el jardín siempre se vea cuidado.",
+    svcHard: "Hardscaping",
+    svcHardText:
+      "Muros de contención, bordes de piedra y estructuras que resisten la arcilla de Georgia y las tormentas de verano.",
+    svcBeds: "Jardines y Camas de Flores",
+    svcBedsText:
+      "Mantillo fresco, arbustos podados y color de temporada, plantado donde realmente va a prosperar.",
+    svcPatio: "Patios y Caminos de Piedra",
+    svcPatioText:
+      "Patios de adoquín y caminos de piedra que convierten el jardín en un lugar que se usa todos los días.",
+    howTitle: "Cómo Funciona la Llamada",
+    step1Title: "Conozca a Rosa por video",
+    step1Text:
+      "Toque el botón de arriba y hable cara a cara. Cuéntele a Rosa lo que necesita el jardín y muéstreselo por cámara.",
+    step2Title: "Ella mide por satélite",
+    step2Text:
+      "Rosa abre la vista satelital de su casa y mide el césped en vivo, mientras usted mira.",
+    step3Title: "Precio en la llamada",
+    step3Text:
+      "Usted escucha el precio al momento y agenda el trabajo — sin esperar días una devolución de llamada ni una cotización por correo.",
+    howNote:
+      "La mayoría de las llamadas duran unos quince minutos. Mantenga su cámara encendida para que Rosa pueda ver el jardín con usted.",
+    areaTitle: "Áreas que Servimos",
+    areaText:
+      "Monte Alegre está en Canton, Georgia, y sirve Woodstock, Holly Springs, Ball Ground, Waleska, Acworth, Kennesaw y Marietta — y los vecindarios entre ellos.",
+    footerName: "MONTE ALEGRE LANDSCAPING AND HARDSCAPING",
+    footerLine:
+      "Cuidado del césped, hardscaping, jardines, patios y caminos de piedra.",
+    footerPlace: "Canton, Georgia",
+    qrCaption: "Escanee para llevar esta página a su teléfono",
   },
 } as const;
 
@@ -151,23 +218,15 @@ const INK_GREEN = "#0c4a2a"; // monte green, from her logo's wordmark
 const INK_BODY = "#41493c"; // warm stone-charcoal for copy on cream
 const BRONZE = "#96700f"; // deepened gold, readable for small text on cream
 
-const heroGoldText = {
-  background:
-    "linear-gradient(94deg, #8a5f00 0%, #c1920f 45%, #e9bc45 72%, #a87400 100%)",
-  WebkitBackgroundClip: "text",
-  backgroundClip: "text",
-  color: "transparent",
-} as const;
+const GOLD_DEEP = "#b8860b"; // flat gold for the CALL wordmark on cream
 
-const warmCard = {
-  background:
-    "linear-gradient(155deg, rgba(255,255,252,0.97) 0%, rgba(252,246,231,0.95) 58%, rgba(247,236,210,0.95) 100%)",
-  backdropFilter: "blur(14px)",
-  WebkitBackdropFilter: "blur(14px)",
-  border: "1px solid rgba(178,141,52,0.55)",
-  borderRadius: 24,
-  boxShadow:
-    "0 30px 60px rgba(101,72,14,0.25), 0 4px 14px rgba(101,72,14,0.12), inset 0 1px 0 rgba(255,255,255,0.95)",
+/* Flat printed-card look for the hero call card — solid paper white,
+   one hairline border, one small shadow. No glass, no gradient. */
+const flatCard = {
+  background: "#fffdf6",
+  border: "1px solid #ddd2b4",
+  borderRadius: 14,
+  boxShadow: "0 3px 14px rgba(80,64,20,0.14)",
 } as const;
 
 const DISPLAY_FONT =
@@ -309,23 +368,15 @@ export default function LandscapingDemoCallPage() {
             borderRadius: 999,
             border:
               lang === l
-                ? "1px solid rgba(12,74,42,0.65)"
-                : "1px solid rgba(146,118,54,0.5)",
-            background:
-              lang === l
-                ? "linear-gradient(180deg, #175c33, #0c4525)"
-                : "rgba(255,253,247,0.85)",
-            backdropFilter: "blur(8px)",
-            WebkitBackdropFilter: "blur(8px)",
+                ? "1px solid #0c4525"
+                : "1px solid rgba(146,118,54,0.55)",
+            background: lang === l ? "#0c4525" : "#fffdf6",
             color: lang === l ? "#fdf6df" : "#57431c",
             cursor: inCall ? "default" : "pointer",
             fontWeight: 800,
             fontSize: 14,
             letterSpacing: 0.6,
-            boxShadow:
-              lang === l
-                ? "0 6px 18px rgba(12,74,42,0.4)"
-                : "0 4px 12px rgba(101,72,14,0.18)",
+            boxShadow: "0 1px 4px rgba(60,48,14,0.2)",
           }}
         >
           {l === "en" ? "EN" : "ES"}
@@ -337,14 +388,14 @@ export default function LandscapingDemoCallPage() {
   const demoPill = (
     <span
       style={{
-        background: `linear-gradient(180deg, ${GOLD_LIGHT}, ${GOLD})`,
+        background: GOLD,
         color: "#1a1405",
         borderRadius: 999,
         padding: "5px 14px",
         fontSize: 13,
         fontWeight: 900,
         letterSpacing: 1.6,
-        boxShadow: "0 6px 18px rgba(212,160,23,0.4)",
+        boxShadow: "0 1px 4px rgba(60,48,14,0.25)",
         whiteSpace: "nowrap",
       }}
     >
@@ -358,18 +409,14 @@ export default function LandscapingDemoCallPage() {
         .ma-hero {
           position: relative;
           display: flex;
-          min-height: 100vh;
-          background:
-            radial-gradient(900px 520px at 8% -10%, rgba(245,197,66,0.38) 0%, rgba(245,197,66,0) 55%),
-            radial-gradient(760px 560px at 28% 115%, rgba(201,42,42,0.10) 0%, rgba(201,42,42,0) 55%),
-            radial-gradient(700px 500px at 95% 110%, rgba(212,160,23,0.20) 0%, rgba(212,160,23,0) 55%),
-            linear-gradient(155deg, #fdf8ec 0%, #f7ecd2 52%, #f0dfba 100%);
+          height: 100vh;
+          height: 100svh;
+          background: #faf5e9;
           overflow: hidden;
         }
         .ma-hero-art {
           position: relative;
-          flex: 1 1 46%;
-          min-height: 100vh;
+          flex: 1 1 44%;
         }
         .ma-hero-art img.ma-scene {
           position: absolute;
@@ -384,16 +431,14 @@ export default function LandscapingDemoCallPage() {
           position: absolute;
           inset: 0;
           background:
-            linear-gradient(90deg, #f3e7cb 0%, rgba(243,231,203,0.45) 6%, rgba(243,231,203,0) 22%),
-            linear-gradient(0deg, rgba(5,15,8,0.35) 0%, rgba(5,15,8,0) 20%),
-            linear-gradient(180deg, rgba(5,15,8,0.28) 0%, rgba(5,15,8,0) 15%);
+            linear-gradient(90deg, #faf5e9 0%, rgba(250,245,233,0) 12%);
         }
         .ma-hero-content {
-          flex: 1 1 54%;
+          flex: 1 1 56%;
           display: flex;
           flex-direction: column;
           justify-content: center;
-          padding: 104px clamp(22px, 4.5vw, 64px) 56px clamp(22px, 5vw, 72px);
+          padding: 92px clamp(22px, 4.5vw, 64px) 36px clamp(22px, 5vw, 72px);
           box-sizing: border-box;
           min-width: 0;
         }
@@ -408,21 +453,190 @@ export default function LandscapingDemoCallPage() {
           justify-content: space-between;
           gap: 14px;
           flex-wrap: wrap;
-          padding: 24px clamp(20px, 4.5vw, 60px);
+          padding: 20px clamp(20px, 4.5vw, 60px);
+        }
+        /* ---- Below-the-hero sections: plain real-business blocks ---- */
+        .ma-section {
+          padding: 68px clamp(20px, 5vw, 64px);
+          color: #2c332a;
+        }
+        .ma-services { background: #ffffff; }
+        .ma-how { background: #faf5e9; border-top: 1px solid #e7ddc4; }
+        .ma-area { background: #ffffff; }
+        .ma-wrap { max-width: 1180px; margin: 0 auto; }
+        .ma-eyebrow {
+          color: #96700f;
+          font-weight: 800;
+          font-size: 13px;
+          letter-spacing: 3px;
+          text-transform: uppercase;
+          margin-bottom: 10px;
+        }
+        .ma-h2 {
+          font-family: var(--font-display), 'Playfair Display', Georgia, serif;
+          font-size: clamp(30px, 3.6vw, 42px);
+          line-height: 1.12;
+          color: #0c4a2a;
+          margin: 0 0 30px;
+          font-weight: 700;
+        }
+        .ma-grid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 22px;
+        }
+        .ma-card {
+          background: #ffffff;
+          border: 1px solid #e2dac6;
+          border-radius: 10px;
+          overflow: hidden;
+        }
+        .ma-card img {
+          width: 100%;
+          aspect-ratio: 4 / 3;
+          object-fit: cover;
+          display: block;
+        }
+        .ma-card-body { padding: 16px 18px 19px; }
+        .ma-card h3 {
+          font-family: var(--font-display), 'Playfair Display', Georgia, serif;
+          font-size: 20px;
+          color: #0c4a2a;
+          margin: 0 0 6px;
+          font-weight: 700;
+        }
+        .ma-card p {
+          margin: 0;
+          color: #41493c;
+          font-size: 15px;
+          line-height: 1.55;
+        }
+        .ma-steps {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 30px;
+        }
+        .ma-step {
+          border-top: 3px solid #b8860b;
+          padding-top: 16px;
+        }
+        .ma-step-num {
+          font-family: var(--font-display), 'Playfair Display', Georgia, serif;
+          font-size: 40px;
+          color: #b8860b;
+          font-weight: 700;
+          line-height: 1;
+          margin-bottom: 10px;
+        }
+        .ma-step h3 {
+          font-family: var(--font-display), 'Playfair Display', Georgia, serif;
+          font-size: 21px;
+          color: #0c4a2a;
+          margin: 0 0 7px;
+          font-weight: 700;
+        }
+        .ma-step p {
+          margin: 0;
+          color: #41493c;
+          font-size: 15.5px;
+          line-height: 1.6;
+        }
+        .ma-note {
+          margin: 28px 0 0;
+          color: #6b6350;
+          font-size: 15px;
+        }
+        .ma-band { background: #ffffff; }
+        .ma-band img {
+          width: 100%;
+          height: 330px;
+          object-fit: cover;
+          object-position: 50% 55%;
+          display: block;
+        }
+        .ma-area p {
+          font-size: 17px;
+          line-height: 1.7;
+          color: #41493c;
+          max-width: 780px;
+          margin: 0;
+        }
+        .ma-footer {
+          background: #0b3d24;
+          color: #f3ecd9;
+          padding: 36px clamp(20px, 5vw, 64px);
+        }
+        .ma-footer .ma-wrap {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 18px 28px;
+          flex-wrap: wrap;
+        }
+        .ma-foot-main {
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+        }
+        .ma-qr {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+        }
+        .ma-qr-box {
+          background: #ffffff;
+          border-radius: 10px;
+          padding: 8px;
+          line-height: 0;
+          flex: 0 0 auto;
+        }
+        .ma-qr-box img {
+          width: 116px;
+          height: 116px;
+          display: block;
+        }
+        .ma-qr-caption {
+          font-size: 14px;
+          font-weight: 700;
+          color: #f3ecd9;
+          max-width: 150px;
+          line-height: 1.45;
+        }
+        .ma-footer .ma-foot-name {
+          font-family: var(--font-display), 'Playfair Display', Georgia, serif;
+          font-size: 17px;
+          font-weight: 700;
+          letter-spacing: 1.2px;
+        }
+        .ma-footer .ma-foot-line { font-size: 14.5px; color: #d9e4d2; }
+        .ma-footer .ma-foot-place {
+          font-size: 14.5px;
+          font-weight: 700;
+          color: #e9bc45;
+          letter-spacing: 0.6px;
+        }
+        @media (max-width: 1000px) {
+          .ma-grid { grid-template-columns: repeat(2, 1fr); }
         }
         @media (max-width: 880px) {
-          .ma-hero { flex-direction: column; }
-          .ma-hero-art { order: -1; flex: none; width: 100%; height: 78vh; min-height: 0; }
-          .ma-hero-art img.ma-scene { object-position: 50% 20%; }
+          .ma-hero { flex-direction: column; height: auto; overflow: visible; }
+          .ma-hero-art { order: -1; flex: none; width: 100%; height: 56vh; min-height: 340px; }
+          .ma-hero-art img.ma-scene { object-position: 50% 25%; }
           .ma-hero-art .ma-art-shade {
             background:
-              linear-gradient(0deg, #f3e7cb 0%, rgba(243,231,203,0) 26%),
-              linear-gradient(180deg, rgba(5,15,8,0.40) 0%, rgba(5,15,8,0) 26%);
+              linear-gradient(0deg, #faf5e9 0%, rgba(250,245,233,0) 16%);
           }
-          .ma-hero-content { padding: 30px 22px 48px; }
+          .ma-hero-content { padding: 28px 22px 44px; }
+          .ma-steps { grid-template-columns: 1fr; }
+          .ma-section { padding: 52px 22px; }
+          .ma-band img { height: 220px; }
+        }
+        @media (max-width: 560px) {
+          .ma-grid { grid-template-columns: 1fr; }
         }
       `}</style>
       {!inCall && phase !== "ended" && (
+        <>
         <section className="ma-hero">
           <div className="ma-topbar">
             {demoPill}
@@ -430,13 +644,13 @@ export default function LandscapingDemoCallPage() {
           </div>
 
           <div className="ma-hero-content">
-            <div style={{ maxWidth: 660 }}>
+            <div style={{ maxWidth: 640 }}>
               <div
                 style={{
                   display: "flex",
                   alignItems: "center",
                   gap: 12,
-                  marginBottom: 16,
+                  marginBottom: 12,
                 }}
               >
                 <span
@@ -444,8 +658,7 @@ export default function LandscapingDemoCallPage() {
                   style={{
                     width: 36,
                     height: 2,
-                    background:
-                      "linear-gradient(90deg, #c1920f, rgba(193,146,15,0))",
+                    background: "#c1920f",
                     borderRadius: 2,
                     flex: "0 0 auto",
                   }}
@@ -466,16 +679,16 @@ export default function LandscapingDemoCallPage() {
                 style={{
                   margin: 0,
                   fontFamily: DISPLAY_FONT,
-                  fontSize: "clamp(50px, 6.6vw, 92px)",
+                  fontSize: "clamp(42px, 5vw, 68px)",
                   fontWeight: 700,
-                  lineHeight: 1.04,
+                  lineHeight: 1.03,
                   letterSpacing: "0.01em",
                   color: INK_GREEN,
                 }}
               >
                 MONTE ALEGRE
                 <br />
-                <span style={{ ...heroGoldText, letterSpacing: "0.13em" }}>
+                <span style={{ color: GOLD_DEEP, letterSpacing: "0.08em" }}>
                   CALL
                 </span>
               </h1>
@@ -486,16 +699,15 @@ export default function LandscapingDemoCallPage() {
                   display: "flex",
                   alignItems: "center",
                   gap: 10,
-                  marginTop: 24,
-                  maxWidth: 300,
+                  marginTop: 18,
+                  maxWidth: 280,
                 }}
               >
                 <span
                   style={{
                     flex: "1 1 auto",
                     height: 1,
-                    background:
-                      "linear-gradient(90deg, rgba(178,141,52,0), rgba(178,141,52,0.75))",
+                    background: "#c9a86a",
                   }}
                 />
                 <span
@@ -503,9 +715,7 @@ export default function LandscapingDemoCallPage() {
                     width: 8,
                     height: 8,
                     borderRadius: "50%",
-                    background:
-                      "radial-gradient(circle at 35% 32%, #e85d6a, #b3273a 72%)",
-                    boxShadow: "0 1px 5px rgba(179,39,58,0.5)",
+                    background: "#b3273a",
                     flex: "0 0 auto",
                   }}
                 />
@@ -513,15 +723,14 @@ export default function LandscapingDemoCallPage() {
                   style={{
                     flex: "1 1 auto",
                     height: 1,
-                    background:
-                      "linear-gradient(90deg, rgba(178,141,52,0.75), rgba(178,141,52,0))",
+                    background: "#c9a86a",
                   }}
                 />
               </div>
               <p
                 style={{
-                  margin: "20px 0 0",
-                  fontSize: "clamp(18px, 2vw, 22.5px)",
+                  margin: "16px 0 0",
+                  fontSize: "clamp(17px, 1.8vw, 20px)",
                   fontWeight: 600,
                   lineHeight: 1.45,
                   color: INK_BODY,
@@ -533,9 +742,9 @@ export default function LandscapingDemoCallPage() {
 
               <div
                 style={{
-                  ...warmCard,
-                  marginTop: 32,
-                  padding: "24px 26px",
+                  ...flatCard,
+                  marginTop: 24,
+                  padding: "20px 22px",
                   maxWidth: 560,
                 }}
               >
@@ -556,12 +765,11 @@ export default function LandscapingDemoCallPage() {
                     style={{
                       flex: "0 0 auto",
                       marginTop: 3,
-                      width: 20,
-                      height: 20,
+                      width: 18,
+                      height: 18,
                       borderRadius: "50%",
-                      background:
-                        "radial-gradient(circle at 35% 35%, #ff8a8a, #c92a2a 70%)",
-                      boxShadow: "0 0 0 3px rgba(201,42,42,0.22)",
+                      background: "#c92a2a",
+                      boxShadow: "0 0 0 3px rgba(201,42,42,0.18)",
                     }}
                   />
                   {t.cameraNote}
@@ -571,24 +779,23 @@ export default function LandscapingDemoCallPage() {
                 <div
                   style={{
                     textAlign: "center",
-                    marginTop: 22,
+                    marginTop: 16,
                   }}
                 >
                   <div
                     style={{
                       display: "inline-block",
                       background: CREAM,
-                      borderRadius: 18,
+                      borderRadius: 14,
                       padding: "8px 16px 4px",
-                      boxShadow:
-                        "0 12px 26px rgba(101,72,14,0.22), 0 0 0 1px rgba(212,160,23,0.55)",
+                      boxShadow: "0 0 0 1px rgba(178,141,52,0.55)",
                     }}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src="/monte-alegre-logo.png"
                       alt="Monte Alegre Landscaping and Hardscaping"
-                      style={{ height: 118, width: "auto", display: "block" }}
+                      style={{ height: 88, width: "auto", display: "block" }}
                     />
                   </div>
                 </div>
@@ -618,21 +825,18 @@ export default function LandscapingDemoCallPage() {
                   <button
                     onClick={startCall}
                     style={{
-                      marginTop: 20,
+                      marginTop: 16,
                       width: "100%",
-                      background:
-                        "linear-gradient(180deg, #35a852 0%, #1e7a3c 55%, #146032 100%)",
+                      background: "#1e7a3c",
                       color: "#ffffff",
-                      border: "1px solid rgba(20,96,50,0.55)",
-                      borderRadius: 14,
-                      padding: "17px 26px",
-                      fontSize: 20,
+                      border: "1px solid #146032",
+                      borderRadius: 12,
+                      padding: "14px 24px",
+                      fontSize: 19,
                       fontWeight: 900,
                       letterSpacing: 0.4,
                       cursor: "pointer",
-                      boxShadow:
-                        "0 16px 32px rgba(20,96,50,0.38), inset 0 1px 0 rgba(255,255,255,0.35)",
-                      textShadow: "0 1px 3px rgba(0,0,0,0.35)",
+                      boxShadow: "0 2px 6px rgba(12,60,30,0.28)",
                     }}
                   >
                     {t.start}
@@ -660,6 +864,110 @@ export default function LandscapingDemoCallPage() {
             <div className="ma-art-shade" />
           </div>
         </section>
+
+        {/* Services — real photos, plain cards, like a real landscaper's site */}
+        <section className="ma-section ma-services">
+          <div className="ma-wrap">
+            <div className="ma-eyebrow">{t.servicesEyebrow}</div>
+            <h2 className="ma-h2">{t.servicesTitle}</h2>
+            <div className="ma-grid">
+              {[
+                {
+                  img: "/photo-lawn.jpg",
+                  alt: "A freshly mowed, striped lawn in front of a suburban home",
+                  title: t.svcLawn,
+                  text: t.svcLawnText,
+                },
+                {
+                  img: "/photo-hardscape.jpg",
+                  alt: "A paver patio with a stone-edged water feature in a backyard",
+                  title: t.svcHard,
+                  text: t.svcHardText,
+                },
+                {
+                  img: "/photo-beds.jpg",
+                  alt: "Garden beds with shrubs and flowers around a green lawn",
+                  title: t.svcBeds,
+                  text: t.svcBedsText,
+                },
+                {
+                  img: "/photo-path.jpg",
+                  alt: "A stone walkway with a river-rock border along a fence",
+                  title: t.svcPatio,
+                  text: t.svcPatioText,
+                },
+              ].map((s) => (
+                <article className="ma-card" key={s.img}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={s.img} alt={s.alt} />
+                  <div className="ma-card-body">
+                    <h3>{s.title}</h3>
+                    <p>{s.text}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* How it works — three plain steps */}
+        <section className="ma-section ma-how">
+          <div className="ma-wrap">
+            <h2 className="ma-h2">{t.howTitle}</h2>
+            <div className="ma-steps">
+              {[
+                { n: "1", title: t.step1Title, text: t.step1Text },
+                { n: "2", title: t.step2Title, text: t.step2Text },
+                { n: "3", title: t.step3Title, text: t.step3Text },
+              ].map((s) => (
+                <div className="ma-step" key={s.n}>
+                  <div className="ma-step-num">{s.n}</div>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </div>
+              ))}
+            </div>
+            <p className="ma-note">{t.howNote}</p>
+          </div>
+        </section>
+
+        {/* Full-width real photo band */}
+        <div className="ma-band" aria-hidden>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/photo-patio.jpg"
+            alt=""
+          />
+        </div>
+
+        {/* Service area — the way real local companies list it */}
+        <section className="ma-section ma-area">
+          <div className="ma-wrap">
+            <h2 className="ma-h2">{t.areaTitle}</h2>
+            <p>{t.areaText}</p>
+          </div>
+        </section>
+
+        <footer className="ma-footer">
+          <div className="ma-wrap">
+            <div className="ma-foot-main">
+              <span className="ma-foot-name">{t.footerName}</span>
+              <span className="ma-foot-line">{t.footerLine}</span>
+              <span className="ma-foot-place">{t.footerPlace}</span>
+            </div>
+            <div className="ma-qr">
+              <div className="ma-qr-box">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/monte-alegre-call-qr.png"
+                  alt="QR code — Monte Alegre Call page"
+                />
+              </div>
+              <span className="ma-qr-caption">{t.qrCaption}</span>
+            </div>
+          </div>
+        </footer>
+        </>
       )}
 
       {inCall && (
