@@ -9,6 +9,7 @@ import {
   type RemoteParticipant,
   type RemoteTrackPublication,
 } from "livekit-client";
+import { SATELLITE_THUMB } from "../lib/satellite-thumb";
 
 /**
  * MONTE ALEGRE LANDSCAPING AND HARDSCAPING — demo call page.
@@ -20,19 +21,22 @@ import {
  * through the same chat channel. Calls are PAUSED until Naydu opens them:
  * the token route fails closed and this page shows its Coming Soon state.
  *
- * Landing design (Dec 27 rebuild): a real-business page — flat warm
- * cream, a photo hero with Garden Rosa (her kept art, as-is), the
- * final Monte Alegre logo on its cream plaque inside the call card
- * directly above the Start button. No gradients, no glass —
- * printed-brochure confidence. Type echoes her logo: Playfair
- * Display serif headlines, Manrope for the rest.
+ * Landing design (Naydu's own redesign, Dec 27 — built to her
+ * approved mock): one screen. Cream panel on the left — DEMO pill,
+ * the final logo mark + wordmark with the EN/ES toggle, the serif
+ * headline, the three call features beside the satellite
+ * thumbnail, the camera note, and the $5.99 price card whose
+ * button is the pay-and-start gate. Garden Rosa full height on
+ * the right (shirt logo in frame), LIVE badge, her name chip, and
+ * the visitor's camera-preview inset at the seam. Type echoes her
+ * logo: Playfair Display serif headlines, Manrope for the rest.
  *
  * Purpose (Naydu, Dec 27): this page does NOT sell landscaping
  * services. It is a working DEMO of the platform — Live Video Sales
- * Host — with Monte Alegre as the example business. The sections
- * below the hero sell the CALL: what the host does on it, how it
- * works, and that it works anywhere in the world. There is no
- * service area; the platform is worldwide.
+ * Host — with Monte Alegre as the example business. Her one-screen
+ * design carries that itself: the three features name what the
+ * host does on the call, and nothing on the page offers a service
+ * area — the platform is worldwide.
  */
 
 type Lang = "en" | "es";
@@ -143,6 +147,19 @@ const COPY = {
     send: "Send",
     pausedMsg: "Demo calls are paused right now.",
     failedMsg: "The call could not be started. Please try again.",
+    headline: "MONTE ALEGRE LIVE AI CALL",
+    heroSub:
+      "Lawn care & hardscaping, measured live from satellite — priced on the call.",
+    feat1: "Live Satellite Yard Measurement",
+    feat2: "Real-Time Hardscaping & Lawn Estimating",
+    feat3: "Instant Price & Project Booking",
+    satCaption: "Live Satellite Mapping Enabled",
+    priceCardTitle: "Demo Test Call: $5.99",
+    priceCardSub: "15 Minutes with Rosa • Live AI Consultation",
+    payButton: "PAY $5.99 — START DEMO CALL",
+    liveBadge: "LIVE",
+    rosaChip: "Rosa • AI Landscaping Estimator",
+    camLabel: "Your Camera (ON)",
     servicesEyebrow: "WHAT THE CALL DOES",
     servicesTitle: "What Rosa Does on This Call",
     capGreets: "Greets them face to face",
@@ -230,6 +247,19 @@ const COPY = {
     send: "Enviar",
     pausedMsg: "Las llamadas de demostración están en pausa ahora.",
     failedMsg: "La llamada no pudo iniciar. Inténtelo de nuevo.",
+    headline: "MONTE ALEGRE LLAMADA CON IA EN VIVO",
+    heroSub:
+      "Cuidado del césped y hardscaping, medido en vivo por satélite — con precio en la llamada.",
+    feat1: "Medición del jardín en vivo por satélite",
+    feat2: "Estimación de hardscaping y césped en tiempo real",
+    feat3: "Precio y reserva del proyecto al instante",
+    satCaption: "Mapeo satelital en vivo activado",
+    priceCardTitle: "Llamada de prueba demo: $5.99",
+    priceCardSub: "15 minutos con Rosa • Consulta en vivo con IA",
+    payButton: "PAGAR $5.99 — INICIAR LA LLAMADA DEMO",
+    liveBadge: "EN VIVO",
+    rosaChip: "Rosa • Estimadora de paisajismo con IA",
+    camLabel: "Su cámara (ENCENDIDA)",
     servicesEyebrow: "LO QUE HACE LA LLAMADA",
     servicesTitle: "Lo Que Hace Rosa en Esta Llamada",
     capGreets: "Saluda cara a cara",
@@ -612,9 +642,168 @@ export default function LandscapingDemoCallPage() {
     </span>
   );
 
+  /* Landing-only pieces for Naydu's redesign: the gold DEMO pill and
+     the segmented EN/ES toggle from her mock (the in-call header keeps
+     the original pill/toggle), plus the small gold glyphs she drew. */
+  const landingPill = (
+    <span
+      style={{
+        background: "linear-gradient(180deg, #eec95c, #c1920f)",
+        color: "#241a02",
+        borderRadius: 999,
+        padding: "5px 15px",
+        fontSize: 12.5,
+        fontWeight: 900,
+        letterSpacing: 1.8,
+        boxShadow: "0 2px 6px rgba(120,90,10,0.35)",
+        whiteSpace: "nowrap",
+      }}
+    >
+      {t.demo}
+    </span>
+  );
+
+  const landingToggle = (
+    <div className="ma-toggle" role="group" aria-label="Language">
+      {(["en", "es"] as Lang[]).map((l) => (
+        <button
+          key={l}
+          onClick={() => setLang(l)}
+          disabled={inCall}
+          className={lang === l ? "ma-on" : undefined}
+        >
+          {l === "en" ? "EN" : "ES"}
+        </button>
+      ))}
+    </div>
+  );
+
+  const iconMeasure = (
+    <svg
+      viewBox="0 0 24 24"
+      width="22"
+      height="22"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      aria-hidden
+    >
+      <circle cx="12" cy="12" r="6.5" />
+      <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
+      <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
+    </svg>
+  );
+
+  const iconClock = (
+    <svg
+      viewBox="0 0 24 24"
+      width="22"
+      height="22"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3.2 2" />
+    </svg>
+  );
+
+  const iconLink = (
+    <svg
+      viewBox="0 0 24 24"
+      width="14"
+      height="14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M10 13.5a4.5 4.5 0 0 0 6.4.4l3-3a4.5 4.5 0 1 0-6.4-6.4l-1.7 1.7" />
+      <path d="M14 10.5a4.5 4.5 0 0 0-6.4-.4l-3 3a4.5 4.5 0 1 0 6.4 6.4l1.7-1.7" />
+    </svg>
+  );
+
+  const iconCamera = (
+    <svg
+      viewBox="0 0 24 24"
+      width="21"
+      height="21"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <rect x="2" y="6" width="13" height="12" rx="2.5" />
+      <path d="M15 10.5 22 7v10l-7-3.5" />
+    </svg>
+  );
+
+  const iconPhone = (
+    <svg
+      viewBox="0 0 24 24"
+      width="23"
+      height="23"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M21 16.9v2.6a2 2 0 0 1-2.2 2 19.5 19.5 0 0 1-8.6-3.1 19 19 0 0 1-5.8-5.8A19.5 19.5 0 0 1 1.3 4.2 2 2 0 0 1 3.3 2h2.6a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L7.1 9.7a16 16 0 0 0 5.8 5.8l1.1-1.05a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7a2 2 0 0 1 1.7 2.2Z" />
+    </svg>
+  );
+
+  const iconVideoGold = (
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden>
+      <rect x="2" y="6" width="13" height="12" rx="2.5" />
+      <path d="M15 10.5 22 7v10l-7-3.5z" />
+    </svg>
+  );
+
+  const iconBars = (
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden>
+      <rect x="3" y="9" width="2.6" height="6" rx="1.3" />
+      <rect x="8.2" y="5" width="2.6" height="14" rx="1.3" />
+      <rect x="13.4" y="8" width="2.6" height="8" rx="1.3" />
+      <rect x="18.6" y="11" width="2.6" height="4" rx="1.3" />
+    </svg>
+  );
+
+  const iconCameraSm = (
+    <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden>
+      <rect x="2" y="6" width="13" height="12" rx="2.5" />
+      <path d="M15 10.5 22 7v10l-7-3.5z" />
+    </svg>
+  );
+
+  const camFigure = (
+    <svg
+      viewBox="0 0 80 62"
+      width="62"
+      height="48"
+      fill="#7d7460"
+      aria-hidden
+      style={{ display: "block" }}
+    >
+      <circle cx="40" cy="22" r="11" />
+      <path d="M14 62c2.5-13.5 12.5-20 26-20s23.5 6.5 26 20z" />
+    </svg>
+  );
+
   return (
     <main>
       <style>{`
+        /* ---- Landing (Naydu's redesign, Dec 27): one screen. Cream
+           panel left, Garden Rosa full height right. ---- */
         .ma-hero {
           position: relative;
           display: flex;
@@ -623,632 +812,533 @@ export default function LandscapingDemoCallPage() {
           background: #faf5e9;
           overflow: hidden;
         }
-        .ma-hero-art {
-          position: relative;
-          flex: 1 1 44%;
+        .ma-panel {
+          flex: 0 0 55%;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          padding: 20px clamp(24px, 3.6vw, 52px) 24px clamp(26px, 4.2vw, 60px);
+          box-sizing: border-box;
+          min-width: 0;
         }
-        .ma-hero-art img.ma-scene {
+        .ma-brand-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          margin-top: 14px;
+        }
+        .ma-brand {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          min-width: 0;
+        }
+        .ma-markbox {
+          position: relative;
+          flex: 0 0 auto;
+          width: 82px;
+          height: 62px;
+          overflow: hidden;
+        }
+        .ma-mark {
+          position: absolute;
+          width: 101px;
+          max-width: none;
+          left: -9.4px;
+          top: -3.1px;
+          display: block;
+          mix-blend-mode: multiply;
+        }
+        .ma-wordmark {
+          font-family: var(--font-display), 'Playfair Display', Georgia, serif;
+          font-weight: 700;
+          font-size: 27px;
+          letter-spacing: 2.5px;
+          color: #0c4a2a;
+          line-height: 1.05;
+          white-space: nowrap;
+        }
+        .ma-wordsub {
+          font-size: 10.5px;
+          font-weight: 700;
+          letter-spacing: 3.4px;
+          color: #0c4a2a;
+          margin-top: 3px;
+          white-space: nowrap;
+        }
+        .ma-toggle {
+          display: flex;
+          align-items: center;
+          background: #fffdf4;
+          border: 1px solid #ddd2b2;
+          border-radius: 10px;
+          padding: 3px;
+          gap: 2px;
+          box-shadow: 0 1px 3px rgba(80,64,20,0.12);
+          flex: 0 0 auto;
+        }
+        .ma-toggle button {
+          border: 1px solid transparent;
+          background: transparent;
+          padding: 5px 14px;
+          border-radius: 7px;
+          font-weight: 800;
+          font-size: 13.5px;
+          letter-spacing: 0.8px;
+          color: #0c4a2a;
+          cursor: pointer;
+          font-family: inherit;
+        }
+        .ma-toggle button.ma-on {
+          background: #ffffff;
+          border-color: #e3d9ba;
+          box-shadow: 0 1px 4px rgba(80,64,20,0.18);
+        }
+        .ma-toggle button:disabled { cursor: default; }
+        .ma-divider {
+          height: 1px;
+          background: #e0d5b6;
+          margin: 16px 0 2px;
+        }
+        .ma-h1 {
+          font-family: var(--font-display), 'Playfair Display', Georgia, serif;
+          font-size: clamp(28px, 2.95vw, 41px);
+          font-weight: 700;
+          color: #0c4a2a;
+          line-height: 1.08;
+          letter-spacing: 0.01em;
+          margin: 8px 0 0;
+        }
+        .ma-subpill {
+          display: inline-block;
+          background: #ece1c2;
+          color: #4c4430;
+          font-size: clamp(13.5px, 1.25vw, 15.5px);
+          font-weight: 600;
+          padding: 8px 16px;
+          border-radius: 999px;
+          margin-top: 14px;
+        }
+        .ma-feat-row {
+          display: flex;
+          gap: 20px;
+          align-items: flex-start;
+        }
+        .ma-feats {
+          list-style: none;
+          margin: 6px 0 0;
+          padding: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 17px;
+          flex: 1 1 auto;
+          min-width: 0;
+        }
+        .ma-feats li {
+          display: flex;
+          align-items: center;
+          gap: 13px;
+          font-size: clamp(15px, 1.45vw, 17.5px);
+          font-weight: 600;
+          color: #333b2f;
+        }
+        .ma-feat-ic {
+          flex: 0 0 auto;
+          width: 24px;
+          height: 24px;
+          color: #b8860b;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .ma-feat-dollar {
+          font-family: var(--font-display), Georgia, serif;
+          font-size: 23px;
+          font-weight: 700;
+          color: #b8860b;
+          line-height: 1;
+        }
+        .ma-sat {
+          margin: 0;
+          position: relative;
+          flex: 0 0 auto;
+          width: clamp(180px, 17.5vw, 232px);
+          border-radius: 12px;
+          overflow: hidden;
+          border: 2px solid #ffffff;
+          box-shadow: 0 8px 22px rgba(60,50,15,0.25);
+        }
+        .ma-sat img {
+          display: block;
+          width: 100%;
+          aspect-ratio: 208 / 118;
+          object-fit: cover;
+        }
+        .ma-sat figcaption {
+          position: absolute;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          padding: 14px 10px 7px;
+          background: linear-gradient(180deg, rgba(8,20,10,0) 0%, rgba(8,20,10,0.88) 45%);
+          color: #ffffff;
+          font-size: 12px;
+          font-weight: 600;
+        }
+        .ma-link-ic {
+          color: #7bd88f;
+          flex: 0 0 auto;
+          display: inline-flex;
+        }
+        .ma-note {
+          display: flex;
+          gap: 12px;
+          align-items: flex-start;
+          background: #f4edd7;
+          border: 1px solid #e3d7b4;
+          border-radius: 12px;
+          padding: 14px 18px;
+        }
+        .ma-note p {
+          margin: 0;
+          font-size: 15.5px;
+          line-height: 1.5;
+          font-weight: 500;
+          color: #3f463a;
+        }
+        .ma-note-ic {
+          flex: 0 0 auto;
+          color: #39412f;
+          margin-top: 2px;
+          display: inline-flex;
+        }
+        .ma-price {
+          background: #fffef9;
+          border: 1px solid #ece2c4;
+          border-radius: 16px;
+          box-shadow: 0 12px 32px rgba(90,70,20,0.13);
+          padding: 18px 20px 20px;
+        }
+        .ma-price-head {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+        }
+        .ma-phone-box {
+          flex: 0 0 auto;
+          width: 46px;
+          height: 46px;
+          border-radius: 11px;
+          background: #e3efe0;
+          color: #1d5c38;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .ma-price-title {
+          font-size: 17.5px;
+          font-weight: 800;
+          color: #20261e;
+        }
+        .ma-price-sub {
+          font-size: 14px;
+          color: #68705f;
+          margin-top: 2px;
+          font-weight: 500;
+        }
+        .ma-pay-btn {
+          margin-top: 16px;
+          width: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          background: linear-gradient(180deg, #1f7040 0%, #14452a 100%);
+          color: #ffffff;
+          border: 1px solid #0d3520;
+          border-radius: 11px;
+          padding: 15px 20px;
+          font-size: clamp(15px, 1.5vw, 17.5px);
+          font-weight: 800;
+          letter-spacing: 0.5px;
+          cursor: pointer;
+          box-shadow: inset 0 0 0 1px rgba(233,188,69,0.45), 0 4px 12px rgba(12,60,30,0.3);
+          font-family: inherit;
+        }
+        .ma-pay-btn:disabled { cursor: default; opacity: 0.75; }
+        .ma-btn-ic {
+          color: #e9bc45;
+          display: inline-flex;
+          flex: 0 0 auto;
+        }
+        .ma-art {
+          position: relative;
+          flex: 1 1 45%;
+          min-width: 0;
+        }
+        .ma-art img.ma-scene {
           position: absolute;
           inset: 0;
           width: 100%;
           height: 100%;
           object-fit: cover;
-          object-position: 50% 18%;
+          object-position: 50% 16%;
           display: block;
         }
-        .ma-hero-art .ma-art-shade {
+        .ma-live {
           position: absolute;
-          inset: 0;
-          background:
-            linear-gradient(90deg, #faf5e9 0%, rgba(250,245,233,0) 12%);
-        }
-        .ma-hero-content {
-          flex: 1 1 56%;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          padding: 92px clamp(22px, 4.5vw, 64px) 36px clamp(22px, 5vw, 72px);
-          box-sizing: border-box;
-          min-width: 0;
-        }
-        .ma-topbar {
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          z-index: 5;
-          display: flex;
+          top: 16px;
+          left: 16px;
+          z-index: 4;
+          display: inline-flex;
           align-items: center;
-          justify-content: space-between;
-          gap: 14px;
-          flex-wrap: wrap;
-          padding: 20px clamp(20px, 4.5vw, 60px);
-        }
-        /* ---- Below-the-hero sections: plain real-business blocks ---- */
-        .ma-section {
-          padding: 68px clamp(20px, 5vw, 64px);
-          color: #2c332a;
-        }
-        .ma-services { background: #ffffff; }
-        .ma-how { background: #faf5e9; border-top: 1px solid #e7ddc4; }
-        .ma-world { background: #ffffff; }
-        .ma-wrap { max-width: 1180px; margin: 0 auto; }
-        .ma-eyebrow {
-          color: #96700f;
-          font-weight: 800;
+          gap: 8px;
+          background: rgba(12,14,12,0.55);
+          backdrop-filter: blur(6px);
+          -webkit-backdrop-filter: blur(6px);
+          padding: 6px 13px;
+          border-radius: 8px;
+          color: #ffffff;
           font-size: 13px;
-          letter-spacing: 3px;
-          text-transform: uppercase;
-          margin-bottom: 10px;
+          font-weight: 800;
+          letter-spacing: 1.4px;
         }
-        .ma-h2 {
-          font-family: var(--font-display), 'Playfair Display', Georgia, serif;
-          font-size: clamp(30px, 3.6vw, 42px);
-          line-height: 1.12;
-          color: #0c4a2a;
-          margin: 0 0 30px;
-          font-weight: 700;
-        }
-        .ma-grid {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 22px;
-        }
-        .ma-card {
-          background: #ffffff;
-          border: 1px solid #e2dac6;
-          border-radius: 10px;
-          overflow: hidden;
-        }
-        .ma-card img {
-          width: 100%;
-          aspect-ratio: 4 / 3;
-          object-fit: cover;
-          display: block;
-        }
-        .ma-card-body { padding: 16px 18px 19px; }
-        .ma-card h3 {
-          font-family: var(--font-display), 'Playfair Display', Georgia, serif;
-          font-size: 20px;
-          color: #0c4a2a;
-          margin: 0 0 6px;
-          font-weight: 700;
-        }
-        .ma-card p {
-          margin: 0;
-          color: #41493c;
-          font-size: 15px;
-          line-height: 1.55;
-        }
-        /* The sixth capability card is a solid monte-green block —
-           the lead landing in the business's hands. */
-        .ma-card-solid {
-          background: #0c4a2a;
-          border-color: #0c4a2a;
-          display: flex;
-        }
-        .ma-card-solid .ma-card-body {
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-        }
-        .ma-card-solid h3 { color: #f5c542; }
-        .ma-card-solid p { color: #eef3e4; }
-        .ma-steps {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 30px;
-        }
-        .ma-step {
-          border-top: 3px solid #b8860b;
-          padding-top: 16px;
-        }
-        .ma-step-num {
-          font-family: var(--font-display), 'Playfair Display', Georgia, serif;
-          font-size: 40px;
-          color: #b8860b;
-          font-weight: 700;
-          line-height: 1;
-          margin-bottom: 10px;
-        }
-        .ma-step h3 {
-          font-family: var(--font-display), 'Playfair Display', Georgia, serif;
-          font-size: 21px;
-          color: #0c4a2a;
-          margin: 0 0 7px;
-          font-weight: 700;
-        }
-        .ma-step p {
-          margin: 0;
-          color: #41493c;
-          font-size: 15.5px;
-          line-height: 1.6;
-        }
-        .ma-note {
-          margin: 28px 0 0;
-          color: #6b6350;
-          font-size: 15px;
-        }
-        .ma-world .ma-lede {
-          font-size: 18px;
-          line-height: 1.7;
-          color: #41493c;
-          max-width: 820px;
-          margin: 0;
-        }
-        .ma-world-points {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 30px;
-          margin-top: 36px;
-        }
-        .ma-world-point {
-          border-top: 3px solid #b8860b;
-          padding-top: 14px;
-        }
-        .ma-world-point h3 {
-          font-family: var(--font-display), 'Playfair Display', Georgia, serif;
-          font-size: 20px;
-          color: #0c4a2a;
-          margin: 0 0 6px;
-          font-weight: 700;
-        }
-        .ma-world-point p {
-          margin: 0;
-          color: #41493c;
-          font-size: 15.5px;
-          line-height: 1.6;
-        }
-        .ma-footer {
-          background: #0b3d24;
-          color: #f3ecd9;
-          padding: 36px clamp(20px, 5vw, 64px);
-        }
-        .ma-footer .ma-wrap {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 18px 28px;
-          flex-wrap: wrap;
-        }
-        .ma-foot-main {
-          display: flex;
-          flex-direction: column;
-          gap: 6px;
-        }
-        .ma-qr {
-          display: flex;
-          align-items: center;
-          gap: 14px;
-        }
-        .ma-qr-box {
-          background: #ffffff;
-          border-radius: 10px;
-          padding: 8px;
-          line-height: 0;
+        .ma-live-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background: #ff3b30;
+          box-shadow: 0 0 0 3px rgba(255,59,48,0.3);
           flex: 0 0 auto;
         }
-        .ma-qr-box img {
-          width: 116px;
-          height: 116px;
-          display: block;
+        .ma-rosa-chip {
+          position: absolute;
+          left: 16px;
+          bottom: 16px;
+          z-index: 4;
+          display: inline-flex;
+          align-items: center;
+          gap: 9px;
+          background: rgba(12,14,12,0.55);
+          backdrop-filter: blur(6px);
+          -webkit-backdrop-filter: blur(6px);
+          padding: 8px 14px;
+          border-radius: 8px;
+          color: #ffffff;
+          font-size: 13.5px;
+          font-weight: 600;
         }
-        .ma-qr-caption {
-          font-size: 14px;
+        .ma-cam {
+          position: absolute;
+          z-index: 5;
+          left: -142px;
+          bottom: 16px;
+          width: 130px;
+          border-radius: 11px;
+          overflow: hidden;
+          border: 2px solid rgba(255,255,255,0.92);
+          box-shadow: 0 12px 28px rgba(20,25,15,0.35);
+          background: #ddd5bd;
+        }
+        .ma-cam-view {
+          height: 86px;
+          background:
+            radial-gradient(90px 60px at 30% 20%, #f2ecda 0%, rgba(242,236,218,0) 60%),
+            linear-gradient(160deg, #e6dfc9 0%, #cfc5a5 70%, #bfb28c 100%);
+          display: flex;
+          align-items: flex-end;
+          justify-content: center;
+        }
+        .ma-cam-label {
+          background: #14532d;
+          color: #ffffff;
+          font-size: 9.5px;
           font-weight: 700;
-          color: #f3ecd9;
-          max-width: 150px;
-          line-height: 1.45;
+          letter-spacing: 0;
+          padding: 4px 6px;
+          display: flex;
+          align-items: center;
+          gap: 5px;
+          line-height: 1.25;
         }
-        .ma-footer .ma-foot-name {
-          font-family: var(--font-display), 'Playfair Display', Georgia, serif;
-          font-size: 17px;
-          font-weight: 700;
-          letter-spacing: 1.2px;
-        }
-        .ma-footer .ma-foot-line { font-size: 14.5px; color: #d9e4d2; }
-        .ma-footer .ma-foot-place {
-          font-size: 14.5px;
-          font-weight: 700;
-          color: #e9bc45;
-          letter-spacing: 0.6px;
-        }
-        @media (max-width: 1000px) {
-          .ma-grid { grid-template-columns: repeat(2, 1fr); }
+        .ma-cam-ic {
+          color: #7bd88f;
+          display: inline-flex;
+          flex: 0 0 auto;
         }
         @media (max-width: 880px) {
           .ma-hero { flex-direction: column; height: auto; overflow: visible; }
-          .ma-hero-art { order: -1; flex: none; width: 100%; height: 56vh; min-height: 340px; }
-          .ma-hero-art img.ma-scene { object-position: 50% 25%; }
-          .ma-hero-art .ma-art-shade {
-            background:
-              linear-gradient(0deg, #faf5e9 0%, rgba(250,245,233,0) 16%);
-          }
-          .ma-hero-content { padding: 28px 22px 44px; }
-          .ma-steps { grid-template-columns: 1fr; }
-          .ma-world-points { grid-template-columns: 1fr; }
-          .ma-section { padding: 52px 22px; }
-        }
-        @media (max-width: 560px) {
-          .ma-grid { grid-template-columns: 1fr; }
+          .ma-art { order: -1; flex: none; width: 100%; height: 54vh; min-height: 330px; }
+          .ma-art img.ma-scene { object-position: 50% 22%; }
+          .ma-panel { flex: none; padding: 22px 20px 40px; gap: 22px; }
+          .ma-cam { left: auto; right: 12px; bottom: 12px; }
+          .ma-feat-row { flex-wrap: wrap; }
+          .ma-wordmark { font-size: 23px; letter-spacing: 1.8px; }
+          .ma-wordsub { letter-spacing: 2.6px; }
+          .ma-markbox { width: 68px; height: 52px; }
+          .ma-mark { width: 84px; left: -7.9px; top: -2.6px; }
         }
       `}</style>
       {!inCall && phase !== "ended" && (
-        <>
         <section className="ma-hero">
-          <div className="ma-topbar">
-            {demoPill}
-            {langToggle}
-          </div>
-
-          <div className="ma-hero-content">
-            <div style={{ maxWidth: 640 }}>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 12,
-                  marginBottom: 12,
-                }}
-              >
-                <span
-                  aria-hidden
-                  style={{
-                    width: 36,
-                    height: 2,
-                    background: "#c1920f",
-                    borderRadius: 2,
-                    flex: "0 0 auto",
-                  }}
-                />
-                <span
-                  style={{
-                    color: BRONZE,
-                    fontWeight: 800,
-                    fontSize: "clamp(11.5px, 1.4vw, 14.5px)",
-                    letterSpacing: 3.4,
-                    textTransform: "uppercase",
-                  }}
-                >
-                  MONTE ALEGRE LANDSCAPING AND HARDSCAPING
-                </span>
-              </div>
-              <h1
-                style={{
-                  margin: 0,
-                  fontFamily: DISPLAY_FONT,
-                  fontSize: "clamp(42px, 5vw, 68px)",
-                  fontWeight: 700,
-                  lineHeight: 1.03,
-                  letterSpacing: "0.01em",
-                  color: INK_GREEN,
-                }}
-              >
-                MONTE ALEGRE
-                <br />
-                <span style={{ color: GOLD_DEEP, letterSpacing: "0.08em" }}>
-                  CALL
-                </span>
-              </h1>
-              {/* Divider borrowed from her logo: gold hairlines, red rose */}
-              <div
-                aria-hidden
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 10,
-                  marginTop: 18,
-                  maxWidth: 280,
-                }}
-              >
-                <span
-                  style={{
-                    flex: "1 1 auto",
-                    height: 1,
-                    background: "#c9a86a",
-                  }}
-                />
-                <span
-                  style={{
-                    width: 8,
-                    height: 8,
-                    borderRadius: "50%",
-                    background: "#b3273a",
-                    flex: "0 0 auto",
-                  }}
-                />
-                <span
-                  style={{
-                    flex: "1 1 auto",
-                    height: 1,
-                    background: "#c9a86a",
-                  }}
-                />
-              </div>
-              <p
-                style={{
-                  margin: "16px 0 0",
-                  fontSize: "clamp(17px, 1.8vw, 20px)",
-                  fontWeight: 600,
-                  lineHeight: 1.45,
-                  color: INK_BODY,
-                  maxWidth: 520,
-                }}
-              >
-                {t.tagline}
-              </p>
-
-              <div
-                style={{
-                  ...flatCard,
-                  marginTop: 24,
-                  padding: "20px 22px",
-                  maxWidth: 560,
-                }}
-              >
-                <p
-                  style={{
-                    margin: 0,
-                    fontSize: 16.5,
-                    lineHeight: 1.5,
-                    fontWeight: 600,
-                    color: "#2f3d2b",
-                    display: "flex",
-                    gap: 10,
-                    alignItems: "flex-start",
-                  }}
-                >
-                  <span
-                    aria-hidden
-                    style={{
-                      flex: "0 0 auto",
-                      marginTop: 3,
-                      width: 18,
-                      height: 18,
-                      borderRadius: "50%",
-                      background: "#c92a2a",
-                      boxShadow: "0 0 0 3px rgba(201,42,42,0.18)",
-                    }}
-                  />
-                  {t.cameraNote}
-                </p>
-                {/* Final logo — flowers + red rose — on its cream plaque,
-                    right above the Start button, where Naydu pointed */}
-                <div
-                  style={{
-                    textAlign: "center",
-                    marginTop: 16,
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "inline-block",
-                      background: CREAM,
-                      borderRadius: 14,
-                      padding: "8px 16px 4px",
-                      boxShadow: "0 0 0 1px rgba(178,141,52,0.55)",
-                    }}
-                  >
+          <div className="ma-panel">
+            <div>
+              <div style={{ display: "flex" }}>{landingPill}</div>
+              <div className="ma-brand-row">
+                <div className="ma-brand">
+                  {/* Her final logo, framed to the mark alone (the
+                      icon region of the full logo art) beside the
+                      wordmark, as in her design. */}
+                  <span className="ma-markbox">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
+                      className="ma-mark"
                       src="/monte-alegre-logo.png"
                       alt="Monte Alegre Landscaping and Hardscaping"
-                      style={{ height: 88, width: "auto", display: "block" }}
                     />
+                  </span>
+                  <div>
+                    <div className="ma-wordmark">MONTE ALEGRE</div>
+                    <div className="ma-wordsub">
+                      LANDSCAPING &amp; HARDSCAPING
+                    </div>
                   </div>
                 </div>
-                {paused === null ? (
-                  <p
-                    style={{
-                      marginBottom: 0,
-                      color: "#7a6a4d",
-                      fontWeight: 700,
-                    }}
-                  >
-                    …
-                  </p>
-                ) : paused ? (
-                  <p
-                    style={{
-                      margin: "18px 0 0",
-                      fontWeight: 900,
-                      fontSize: 22,
-                      letterSpacing: 0.3,
-                      color: BRONZE,
-                    }}
-                  >
-                    {t.comingSoon}
-                  </p>
-                ) : (
-                  <>
-                    <p
-                      style={{
-                        margin: "18px 0 0",
-                        fontSize: 16.5,
-                        fontWeight: 700,
-                        color: "#2f3d2b",
-                        textAlign: "center",
-                      }}
-                    >
-                      {t.priceLine}
-                    </p>
-                    <button
-                      onClick={paidSessionId ? startCall : startCheckout}
-                      disabled={payBusy !== null}
-                      style={{
-                        marginTop: 12,
-                        width: "100%",
-                        background: "#1e7a3c",
-                        color: "#ffffff",
-                        border: "1px solid #146032",
-                        borderRadius: 12,
-                        padding: "14px 24px",
-                        fontSize: 19,
-                        fontWeight: 900,
-                        letterSpacing: 0.4,
-                        cursor: payBusy !== null ? "default" : "pointer",
-                        boxShadow: "0 2px 6px rgba(12,60,30,0.28)",
-                      }}
-                    >
-                      {payBusy === "checkout"
-                        ? t.openingCheckout
-                        : payBusy === "verify"
-                          ? t.verifying
-                          : paidSessionId
-                            ? t.start
-                            : t.payStart}
-                    </button>
-                  </>
-                )}
-                {message && (
-                  <p
-                    style={{ color: "#b3261e", fontWeight: 700, marginBottom: 0 }}
-                  >
-                    {message}
-                  </p>
-                )}
+                {landingToggle}
               </div>
+              <div className="ma-divider" />
+            </div>
+
+            <div>
+              <h1 className="ma-h1">{t.headline}</h1>
+              <span className="ma-subpill">{t.heroSub}</span>
+            </div>
+
+            <div className="ma-feat-row">
+              <ul className="ma-feats">
+                <li>
+                  <span className="ma-feat-ic">{iconMeasure}</span>
+                  <span>{t.feat1}</span>
+                </li>
+                <li>
+                  <span className="ma-feat-ic">{iconClock}</span>
+                  <span>{t.feat2}</span>
+                </li>
+                <li>
+                  <span className="ma-feat-ic">
+                    <span className="ma-feat-dollar">$</span>
+                  </span>
+                  <span>{t.feat3}</span>
+                </li>
+              </ul>
+              <figure className="ma-sat">
+                {/* Aerial still from her design, parcel outline and all;
+                    the caption bar is live text so it switches language. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={SATELLITE_THUMB} alt="" />
+                <figcaption>
+                  <span className="ma-link-ic">{iconLink}</span>
+                  {t.satCaption}
+                </figcaption>
+              </figure>
+            </div>
+
+            <div className="ma-note">
+              <span className="ma-note-ic">{iconCamera}</span>
+              <p>{t.cameraNote}</p>
+            </div>
+
+            <div className="ma-price">
+              <div className="ma-price-head">
+                <span className="ma-phone-box">{iconPhone}</span>
+                <div>
+                  <div className="ma-price-title">{t.priceCardTitle}</div>
+                  <div className="ma-price-sub">{t.priceCardSub}</div>
+                </div>
+              </div>
+              {paused === null ? (
+                <p
+                  style={{
+                    margin: "14px 0 0",
+                    color: "#7a6a4d",
+                    fontWeight: 700,
+                  }}
+                >
+                  …
+                </p>
+              ) : paused ? (
+                <p
+                  style={{
+                    margin: "16px 0 0",
+                    fontWeight: 900,
+                    fontSize: 21,
+                    letterSpacing: 0.3,
+                    color: BRONZE,
+                  }}
+                >
+                  {t.comingSoon}
+                </p>
+              ) : (
+                <button
+                  className="ma-pay-btn"
+                  onClick={paidSessionId ? startCall : startCheckout}
+                  disabled={payBusy !== null}
+                >
+                  {!payBusy && !paidSessionId && (
+                    <span className="ma-btn-ic">{iconVideoGold}</span>
+                  )}
+                  {payBusy === "checkout"
+                    ? t.openingCheckout
+                    : payBusy === "verify"
+                      ? t.verifying
+                      : paidSessionId
+                        ? t.start
+                        : t.payButton}
+                </button>
+              )}
+              {message && (
+                <p
+                  style={{ color: "#b3261e", fontWeight: 700, marginBottom: 0 }}
+                >
+                  {message}
+                </p>
+              )}
             </div>
           </div>
 
-          {/* The scene: Garden Rosa, full height (her kept image, as-is) */}
-          <div className="ma-hero-art" aria-hidden={false}>
+          {/* Garden Rosa, full height — her kept art, as-is. The crop
+              keeps her face AND the shirt logo in frame. */}
+          <div className="ma-art">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               className="ma-scene"
               src="/rosa-garden.png"
-              alt="Rosa in the garden"
+              alt="Rosa — Monte Alegre host"
             />
-            <div className="ma-art-shade" />
-          </div>
-        </section>
-
-        {/* What the call does — this page sells the platform (Live Video
-            Sales Host), not landscaping. Monte Alegre is the example
-            business; these are the host's capabilities on the call. */}
-        <section className="ma-section ma-services">
-          <div className="ma-wrap">
-            <div className="ma-eyebrow">{t.servicesEyebrow}</div>
-            <h2 className="ma-h2">{t.servicesTitle}</h2>
-            <div className="ma-grid">
-              {[
-                {
-                  img: "/photo-lawn.jpg",
-                  alt: "A freshly mowed, striped lawn in front of a suburban home",
-                  title: t.capGreets,
-                  text: t.capGreetsText,
-                },
-                {
-                  img: "/photo-beds.jpg",
-                  alt: "Garden beds with shrubs and flowers around a green lawn",
-                  title: t.capAsks,
-                  text: t.capAsksText,
-                },
-                {
-                  img: "/photo-patio.jpg",
-                  alt: "A flagstone garden patio with stone benches and planting",
-                  title: t.capMeasures,
-                  text: t.capMeasuresText,
-                },
-                {
-                  img: "/photo-hardscape.jpg",
-                  alt: "A paver patio with a stone-edged water feature in a backyard",
-                  title: t.capPrices,
-                  text: t.capPricesText,
-                },
-                {
-                  img: "/photo-path.jpg",
-                  alt: "A stone walkway with a river-rock border along a fence",
-                  title: t.capBooks,
-                  text: t.capBooksText,
-                },
-                {
-                  img: "",
-                  alt: "",
-                  title: t.capLead,
-                  text: t.capLeadText,
-                },
-              ].map((s) => (
-                <article
-                  className={s.img ? "ma-card" : "ma-card ma-card-solid"}
-                  key={s.title}
-                >
-                  {s.img && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={s.img} alt={s.alt} />
-                  )}
-                  <div className="ma-card-body">
-                    <h3>{s.title}</h3>
-                    <p>{s.text}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* How it works — three plain steps */}
-        <section className="ma-section ma-how">
-          <div className="ma-wrap">
-            <h2 className="ma-h2">{t.howTitle}</h2>
-            <div className="ma-steps">
-              {[
-                { n: "1", title: t.step1Title, text: t.step1Text },
-                { n: "2", title: t.step2Title, text: t.step2Text },
-                { n: "3", title: t.step3Title, text: t.step3Text },
-              ].map((s) => (
-                <div className="ma-step" key={s.n}>
-                  <div className="ma-step-num">{s.n}</div>
-                  <h3>{s.title}</h3>
-                  <p>{s.text}</p>
-                </div>
-              ))}
-            </div>
-            <p className="ma-note">{t.howNote}</p>
-          </div>
-        </section>
-
-        {/* Worldwide — the platform has no service area */}
-        <section className="ma-section ma-world">
-          <div className="ma-wrap">
-            <div className="ma-eyebrow">{t.worldEyebrow}</div>
-            <h2 className="ma-h2">{t.worldTitle}</h2>
-            <p className="ma-lede">{t.worldText}</p>
-            <div className="ma-world-points">
-              {[
-                { title: t.world1Title, text: t.world1Text },
-                { title: t.world2Title, text: t.world2Text },
-                { title: t.world3Title, text: t.world3Text },
-              ].map((w) => (
-                <div className="ma-world-point" key={w.title}>
-                  <h3>{w.title}</h3>
-                  <p>{w.text}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <footer className="ma-footer">
-          <div className="ma-wrap">
-            <div className="ma-foot-main">
-              <span className="ma-foot-name">{t.footerName}</span>
-              <span className="ma-foot-line">{t.footerLine}</span>
-              <span className="ma-foot-place">{t.footerPlace}</span>
-            </div>
-            <div className="ma-qr">
-              <div className="ma-qr-box">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/monte-alegre-call-qr.png"
-                  alt="QR code — Monte Alegre Call page"
-                />
+            <span className="ma-live">
+              <span className="ma-live-dot" />
+              {t.liveBadge}
+            </span>
+            <span className="ma-rosa-chip">
+              {iconBars}
+              {t.rosaChip}
+            </span>
+            {/* The visitor's own camera preview, as drawn in her design —
+                a neutral placeholder; the real self-view takes this spot
+                once the call starts. */}
+            <div className="ma-cam" aria-hidden>
+              <div className="ma-cam-view">{camFigure}</div>
+              <div className="ma-cam-label">
+                <span className="ma-cam-ic">{iconCameraSm}</span>
+                {t.camLabel}
               </div>
-              <span className="ma-qr-caption">{t.qrCaption}</span>
             </div>
           </div>
-        </footer>
-        </>
+        </section>
       )}
 
       {inCall && (
