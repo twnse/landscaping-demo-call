@@ -62,6 +62,15 @@ type BoardState = {
       height_px?: number;
     } | null;
   } | null;
+  /* The service Rosa is presenting right now (worker snapshot field,
+     emitted by her show_service tool): its photo goes big on the board
+     while she talks about it. */
+  showcase?: {
+    service?: string | null;
+    nameEn?: string;
+    nameEs?: string;
+    photo?: string;
+  } | null;
   quote?: {
     service_label?: string;
     plan_label?: string;
@@ -81,6 +90,12 @@ const COPY = {
     demo: "DEMO",
     comingSoon: "Coming Soon — demo calls open soon.",
     start: "Start the demo call",
+    priceLine: "Demo test call: $5.99 — 15 minutes with Rosa.",
+    payStart: "Pay $5.99 — start the demo call",
+    openingCheckout: "Opening secure checkout…",
+    verifying: "Confirming your payment…",
+    paymentFailed:
+      "We could not confirm a completed payment. If you already paid, Stripe returns you here automatically after checkout — or tap the button to try again.",
     connecting: "Connecting…",
     end: "End call",
     cameraNote:
@@ -162,6 +177,12 @@ const COPY = {
     demo: "DEMOSTRACIÓN",
     comingSoon: "Muy pronto — las llamadas de demostración abren pronto.",
     start: "Iniciar la llamada de demostración",
+    priceLine: "Llamada de prueba demo: $5.99 — 15 minutos con Rosa.",
+    payStart: "Pagar $5.99 — iniciar la llamada de demostración",
+    openingCheckout: "Abriendo el pago seguro…",
+    verifying: "Confirmando su pago…",
+    paymentFailed:
+      "No pudimos confirmar un pago completado. Si ya pagó, Stripe lo regresa aquí automáticamente después del pago — o toque el botón para intentarlo de nuevo.",
     connecting: "Conectando…",
     end: "End call",
     cameraNote:
@@ -301,6 +322,10 @@ export default function LandscapingDemoCallPage() {
     "idle"
   );
   const [message, setMessage] = useState("");
+  const [paidSessionId, setPaidSessionId] = useState<string | null>(null);
+  const [payBusy, setPayBusy] = useState<"checkout" | "verify" | null>(null);
+  const paidSessionIdRef = useRef<string | null>(null);
+  const autoStartedRef = useRef(false);
   const [board, setBoard] = useState<BoardState | null>(null);
   const [hostVideo, setHostVideo] = useState(false);
   const [text, setText] = useState("");
@@ -342,14 +367,30 @@ export default function LandscapingDemoCallPage() {
           "Content-Type": "application/json",
           "x-landscaping-demo-attempt-id": attemptId,
         },
-        body: JSON.stringify({ language: lang }),
+        body: JSON.stringify({
+          language: lang,
+          sessionId: paidSessionIdRef.current,
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data?.participantToken || !data?.serverUrl) {
         setPhase("idle");
-        setMessage(
-          data?.errorCode === "landscaping_demo_paused" ? t.pausedMsg : t.failedMsg
-        );
+        if (
+          typeof data?.errorCode === "string" &&
+          data.errorCode.startsWith("payment")
+        ) {
+          // The paid session did not verify — back to the pay button.
+          paidSessionIdRef.current = null;
+          setPaidSessionId(null);
+          autoStartedRef.current = false;
+          setMessage(t.paymentFailed);
+        } else {
+          setMessage(
+            data?.errorCode === "landscaping_demo_paused"
+              ? t.pausedMsg
+              : t.failedMsg
+          );
+        }
         return;
       }
       const room = new Room({ adaptiveStream: true, dynacast: true });
@@ -418,6 +459,78 @@ export default function LandscapingDemoCallPage() {
       setMessage(t.failedMsg);
     }
   }, [lang, t]);
+
+  // $5.99 at the door (Dec 27, 2026 — the Boley pattern): the Start
+  // button first opens Stripe Checkout; only a session Stripe verifies
+  // as paid can mint a call token.
+  const startCheckout = useCallback(async () => {
+    setMessage("");
+    setPayBusy("checkout");
+    try {
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ language: lang }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || typeof result.url !== "string") {
+        throw new Error("checkout");
+      }
+      window.location.assign(result.url);
+    } catch {
+      setPayBusy(null);
+      setMessage(t.paymentFailed);
+    }
+  }, [lang, t]);
+
+  // Stripe return: ?payment=success&session_id=… is never trusted on
+  // its own — the session is verified with Stripe server-side, the
+  // stored language is restored, and the call starts. A cancelled or
+  // unverifiable return lands back on the card with a plain message.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const payment = params.get("payment");
+    if (!payment) return;
+    window.history.replaceState({}, "", window.location.pathname);
+    if (payment !== "success") {
+      setMessage(t.paymentFailed);
+      return;
+    }
+    const sessionId = params.get("session_id");
+    if (!sessionId) {
+      setMessage(t.paymentFailed);
+      return;
+    }
+    setPayBusy("verify");
+    fetch(`/api/verify-payment?session_id=${encodeURIComponent(sessionId)}`, {
+      cache: "no-store",
+    })
+      .then((r) => r.json())
+      .then((j) => {
+        setPayBusy(null);
+        if (j?.paid && j.claimState !== "used") {
+          if (j.language === "es" || j.language === "en") setLang(j.language);
+          paidSessionIdRef.current = sessionId;
+          setPaidSessionId(sessionId);
+        } else {
+          setMessage(t.paymentFailed);
+        }
+      })
+      .catch(() => {
+        setPayBusy(null);
+        setMessage(t.paymentFailed);
+      });
+    // Runs once on the Stripe return; t is read for the failure copy.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // A verified payment starts the call it paid for.
+  useEffect(() => {
+    if (paidSessionId && phase === "idle" && !autoStartedRef.current) {
+      autoStartedRef.current = true;
+      void startCall();
+    }
+  }, [paidSessionId, phase, startCall]);
 
   const sendText = useCallback(async (value: string) => {
     const room = roomRef.current;
@@ -927,25 +1040,45 @@ export default function LandscapingDemoCallPage() {
                     {t.comingSoon}
                   </p>
                 ) : (
-                  <button
-                    onClick={startCall}
-                    style={{
-                      marginTop: 16,
-                      width: "100%",
-                      background: "#1e7a3c",
-                      color: "#ffffff",
-                      border: "1px solid #146032",
-                      borderRadius: 12,
-                      padding: "14px 24px",
-                      fontSize: 19,
-                      fontWeight: 900,
-                      letterSpacing: 0.4,
-                      cursor: "pointer",
-                      boxShadow: "0 2px 6px rgba(12,60,30,0.28)",
-                    }}
-                  >
-                    {t.start}
-                  </button>
+                  <>
+                    <p
+                      style={{
+                        margin: "18px 0 0",
+                        fontSize: 16.5,
+                        fontWeight: 700,
+                        color: "#2f3d2b",
+                        textAlign: "center",
+                      }}
+                    >
+                      {t.priceLine}
+                    </p>
+                    <button
+                      onClick={paidSessionId ? startCall : startCheckout}
+                      disabled={payBusy !== null}
+                      style={{
+                        marginTop: 12,
+                        width: "100%",
+                        background: "#1e7a3c",
+                        color: "#ffffff",
+                        border: "1px solid #146032",
+                        borderRadius: 12,
+                        padding: "14px 24px",
+                        fontSize: 19,
+                        fontWeight: 900,
+                        letterSpacing: 0.4,
+                        cursor: payBusy !== null ? "default" : "pointer",
+                        boxShadow: "0 2px 6px rgba(12,60,30,0.28)",
+                      }}
+                    >
+                      {payBusy === "checkout"
+                        ? t.openingCheckout
+                        : payBusy === "verify"
+                          ? t.verifying
+                          : paidSessionId
+                            ? t.start
+                            : t.payStart}
+                    </button>
+                  </>
                 )}
                 {message && (
                   <p
@@ -1387,6 +1520,49 @@ export default function LandscapingDemoCallPage() {
                   </div>
                 </div>
               )}
+              {/* Service showcase: while Rosa presents a service, the
+                  worker's snapshot names it (show_service tool) and its
+                  real photo goes big on the board with its name, so the
+                  caller sees what she is selling. Rendering only. The
+                  satellite-frame confirmation below takes the board
+                  when it is up, so the showcase yields to it. */}
+              {board?.showcase?.service &&
+                board?.showcase?.photo &&
+                !(
+                  (board?.measurement?.status ===
+                    "awaiting_frame_confirmation" ||
+                    board?.stage === "confirming_frame") &&
+                  board?.measurement?.frame?.imagery_url
+                ) && (
+                  <div style={{ marginTop: 12 }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={board.showcase.photo}
+                      alt={
+                        lang === "es"
+                          ? board.showcase.nameEs
+                          : board.showcase.nameEn
+                      }
+                      style={{
+                        width: "100%",
+                        display: "block",
+                        borderRadius: 12,
+                        border: "1px solid rgba(212,160,23,0.5)",
+                      }}
+                    />
+                    <div
+                      style={{
+                        fontSize: 20,
+                        fontWeight: 900,
+                        marginTop: 8,
+                      }}
+                    >
+                      {lang === "es"
+                        ? board.showcase.nameEs
+                        : board.showcase.nameEn}
+                    </div>
+                  </div>
+                )}
               {board?.measuring && (
                 <p style={{ fontWeight: 800, color: "#ffd43b" }}>
                   {t.measuring}
@@ -1569,7 +1745,13 @@ export default function LandscapingDemoCallPage() {
               MONTE ALEGRE <span style={goldText}>CALL</span>
             </div>
             <button
-              onClick={() => setPhase("idle")}
+              onClick={() => {
+                // The payment bought one call; a new call pays again.
+                paidSessionIdRef.current = null;
+                setPaidSessionId(null);
+                autoStartedRef.current = false;
+                setPhase("idle");
+              }}
               style={{
                 background:
                   "linear-gradient(180deg, #3cb54f 0%, #228636 60%, #1a6b2b 100%)",
@@ -1584,7 +1766,7 @@ export default function LandscapingDemoCallPage() {
                 boxShadow: "0 14px 30px rgba(24,110,44,0.5)",
               }}
             >
-              {t.start}
+              {t.payStart}
             </button>
           </div>
         </section>
