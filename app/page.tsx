@@ -71,6 +71,26 @@ type BoardState = {
     nameEs?: string;
     photo?: string;
   } | null;
+  /* The persistent services grid (worker snapshot fields): every
+     service Monte Alegre offers, with its offer text, published for
+     the whole presentation; active_service is the card Rosa is
+     naming right now — it lights up. */
+  services?: Array<{
+    service?: string;
+    nameEn?: string;
+    nameEs?: string;
+    photo?: string;
+    offerEn?: string;
+    offerEs?: string;
+  }> | null;
+  active_service?: string | null;
+  /* The materials/result focus block (worker snapshot field, when
+     present): while it is up, it takes the board and the services
+     grid yields to it, same as the frame confirmation. */
+  result?: {
+    service?: string | null;
+    photo?: string;
+  } | null;
   quote?: {
     service_label?: string;
     plan_label?: string;
@@ -1520,49 +1540,133 @@ export default function LandscapingDemoCallPage() {
                   </div>
                 </div>
               )}
-              {/* Service showcase: while Rosa presents a service, the
-                  worker's snapshot names it (show_service tool) and its
-                  real photo goes big on the board with its name, so the
-                  caller sees what she is selling. Rendering only. The
-                  satellite-frame confirmation below takes the board
-                  when it is up, so the showcase yields to it. */}
-              {board?.showcase?.service &&
-                board?.showcase?.photo &&
-                !(
+              {/* Services grid: ALL of Monte Alegre's services stay on
+                  the board at the same time during the presentation —
+                  photo, name, and the offer written under the picture.
+                  The service Rosa is naming right now (show_service)
+                  lights up with the gold border. Rendering only. The
+                  satellite-frame confirmation and the result block
+                  take the board when they are up, so the grid yields
+                  to them and returns after. */}
+              {(() => {
+                const frameUp = Boolean(
                   (board?.measurement?.status ===
                     "awaiting_frame_confirmation" ||
                     board?.stage === "confirming_frame") &&
-                  board?.measurement?.frame?.imagery_url
-                ) && (
-                  <div style={{ marginTop: 12 }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={board.showcase.photo}
-                      alt={
-                        lang === "es"
-                          ? board.showcase.nameEs
-                          : board.showcase.nameEn
-                      }
-                      style={{
-                        width: "100%",
-                        display: "block",
-                        borderRadius: 12,
-                        border: "1px solid rgba(212,160,23,0.5)",
-                      }}
-                    />
+                    board?.measurement?.frame?.imagery_url
+                );
+                const resultUp = Boolean(
+                  board?.result?.photo || board?.result?.service
+                );
+                if (frameUp || resultUp) return null;
+                const grid = (board?.services ?? []).filter(
+                  (row) => row?.service && row?.photo
+                );
+                const activeService =
+                  board?.active_service ?? board?.showcase?.service;
+                if (grid.length > 0) {
+                  return (
                     <div
                       style={{
-                        fontSize: 20,
-                        fontWeight: 900,
-                        marginTop: 8,
+                        marginTop: 12,
+                        display: "grid",
+                        gridTemplateColumns: "1fr 1fr",
+                        gap: 10,
                       }}
                     >
-                      {lang === "es"
-                        ? board.showcase.nameEs
-                        : board.showcase.nameEn}
+                      {grid.map((row) => {
+                        const isActive = row.service === activeService;
+                        return (
+                          <div
+                            key={row.service}
+                            style={{
+                              borderRadius: 12,
+                              overflow: "hidden",
+                              background: "rgba(6,18,10,0.55)",
+                              border: isActive
+                                ? "3px solid #d4a017"
+                                : "1px solid rgba(212,160,23,0.35)",
+                              boxShadow: isActive
+                                ? "0 0 0 2px rgba(212,160,23,0.45), 0 6px 18px rgba(0,0,0,0.45)"
+                                : "none",
+                            }}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={row.photo}
+                              alt={
+                                lang === "es" ? row.nameEs : row.nameEn
+                              }
+                              style={{
+                                width: "100%",
+                                display: "block",
+                                aspectRatio: "4 / 3",
+                                objectFit: "cover",
+                              }}
+                            />
+                            <div style={{ padding: "8px 10px 10px" }}>
+                              <div
+                                style={{
+                                  fontSize: 15,
+                                  fontWeight: 900,
+                                  color: isActive ? "#ffd43b" : "#ffffff",
+                                }}
+                              >
+                                {lang === "es" ? row.nameEs : row.nameEn}
+                              </div>
+                              <div
+                                style={{
+                                  fontSize: 12.5,
+                                  lineHeight: 1.45,
+                                  color: "#cfe3d2",
+                                  marginTop: 3,
+                                }}
+                              >
+                                {lang === "es" ? row.offerEs : row.offerEn}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
-                  </div>
-                )}
+                  );
+                }
+                /* Fallback for a snapshot without the grid (older
+                   worker): the single presented service, as before. */
+                if (board?.showcase?.service && board?.showcase?.photo) {
+                  return (
+                    <div style={{ marginTop: 12 }}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={board.showcase.photo}
+                        alt={
+                          lang === "es"
+                            ? board.showcase.nameEs
+                            : board.showcase.nameEn
+                        }
+                        style={{
+                          width: "100%",
+                          display: "block",
+                          borderRadius: 12,
+                          border: "1px solid rgba(212,160,23,0.5)",
+                        }}
+                      />
+                      <div
+                        style={{
+                          fontSize: 20,
+                          fontWeight: 900,
+                          marginTop: 8,
+                        }}
+                      >
+                        {lang === "es"
+                          ? board.showcase.nameEs
+                          : board.showcase.nameEn}
+                      </div>
+                    </div>
+                  );
+                }
+                return null;
+              })()}
               {board?.measuring && (
                 <p style={{ fontWeight: 800, color: "#ffd43b" }}>
                   {t.measuring}
