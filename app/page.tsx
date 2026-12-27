@@ -17,8 +17,10 @@ import { SATELLITE_THUMB } from "../lib/satellite-thumb";
  * Rosa (video, left) + the job board (right): the address, the live
  * satellite measurement, the square footage and the demo price appear on
  * the board as the call runs (snapshots on topic
- * "landscaping-demo.call-state.v1"). YES/NO are click-only; free text goes
- * through the same chat channel. Calls are PAUSED until Naydu opens them:
+ * "landscaping-demo.call-state.v1"). YES/NO are click-only: the buttons
+ * send on the data topic "monte.button" (payload "YES" / "NO"), a
+ * channel typed text can never reach — free text goes through lk.chat
+ * and is never a yes/no answer. Calls are PAUSED until Naydu opens them:
  * the token route fails closed and this page shows its Coming Soon state.
  *
  * Landing design (Naydu's own redesign, Dec 27 — built to her
@@ -93,7 +95,31 @@ type BoardState = {
      grid yields to it, same as the frame confirmation. */
   result?: {
     service?: string | null;
+    material?: string | null;
+    nameEn?: string;
+    nameEs?: string;
     photo?: string;
+  } | null;
+  /* The live booking calendar (worker snapshot field, published
+     only while Rosa awaits the caller's pick; null/absent once the
+     pick is made and the booking is published). Demo slot inventory
+     behind it — the UI and the pick are real. */
+  calendar?: {
+    days?: Array<{
+      date?: string;
+      labelEn?: string;
+      labelEs?: string;
+      slots?: Array<{
+        time?: string;
+        available?: boolean;
+      }>;
+    }>;
+  } | null;
+  /* The booked slot, when the worker publishes it with the booking
+     confirmation — rendered next to the BOOKED line. */
+  booking?: {
+    date?: string;
+    time?: string;
   } | null;
   quote?: {
     service_label?: string;
@@ -145,6 +171,8 @@ const COPY = {
     no: "NO",
     typePlaceholder: "Type your answer…",
     send: "Send",
+    volume: "Volume",
+    pickDayTime: "PICK YOUR DAY AND TIME",
     pausedMsg: "Demo calls are paused right now.",
     failedMsg: "The call could not be started. Please try again.",
     headline: "MONTE ALEGRE LIVE AI CALL",
@@ -245,6 +273,8 @@ const COPY = {
     no: "NO",
     typePlaceholder: "Escriba su respuesta…",
     send: "Enviar",
+    volume: "Volumen",
+    pickDayTime: "ELIJA SU DÍA Y HORA",
     pausedMsg: "Las llamadas de demostración están en pausa ahora.",
     failedMsg: "La llamada no pudo iniciar. Inténtelo de nuevo.",
     headline: "MONTE ALEGRE LLAMADA CON IA EN VIVO",
@@ -382,7 +412,21 @@ export default function LandscapingDemoCallPage() {
   const roomRef = useRef<Room | null>(null);
   const hostVideoRef = useRef<HTMLVideoElement | null>(null);
   const selfVideoRef = useRef<HTMLVideoElement | null>(null);
+  // Rosa's voice volume (0–100, slider in the in-call controls). The
+  // ref mirrors the state so the track-attach handlers — written once
+  // per call, outside React's render cycle — always apply the CURRENT
+  // value to whatever element Rosa's audio is (re)attached to.
+  const [volume, setVolume] = useState(100);
+  const volumeRef = useRef(100);
+  const hostAudioElRef = useRef<HTMLMediaElement | null>(null);
   const t = COPY[lang];
+
+  const applyVolume = useCallback((pct: number) => {
+    volumeRef.current = pct;
+    const v = pct / 100;
+    if (hostVideoRef.current) hostVideoRef.current.volume = v;
+    if (hostAudioElRef.current) hostAudioElRef.current.volume = v;
+  }, []);
 
   useEffect(() => {
     fetch("/api/get-express-token", { cache: "no-store" })
@@ -464,29 +508,64 @@ export default function LandscapingDemoCallPage() {
           _pub: RemoteTrackPublication,
           participant: RemoteParticipant
         ) => {
-          if (
-            track.kind === Track.Kind.Video &&
-            participant.identity.startsWith("lemonslice-") &&
-            hostVideoRef.current
-          ) {
-            track.attach(hostVideoRef.current);
-            setHostVideo(true);
+          if (participant.identity.startsWith("lemonslice-")) {
+            // Rosa's picture AND her voice attach to the ONE host
+            // element. The client's attach() adds each track to the
+            // element's single MediaStream, so mouth and voice play
+            // off one clock. (Before, her audio went to a SEPARATE
+            // hidden element on its own clock and the two drifted —
+            // voice out of sync with her mouth.) Either track may
+            // arrive first: attach() merges into the same stream,
+            // and the element un-mutes itself once an audio track
+            // is in it. The current volume is (re)applied on every
+            // attach, so a mid-call re-attach keeps the slider value.
+            if (hostVideoRef.current) {
+              track.attach(hostVideoRef.current);
+              hostVideoRef.current.volume = volumeRef.current / 100;
+              if (track.kind === Track.Kind.Video) setHostVideo(true);
+              return;
+            }
+            // Host element not mounted yet: fall through so an audio
+            // track is never left unattached (an unattached audio
+            // track plays nothing — the original mute-Rosa bug).
           }
           if (track.kind === Track.Kind.Audio) {
-            // Rosa's voice: an audio track plays NOTHING until it is
-            // attached to an element — this was missing, so she was
-            // visible but mute on the visitor's side.
+            // Any other participant's voice: hidden element, as
+            // before — attached, volume applied, registered so the
+            // volume slider reaches it too.
             const el = track.attach();
             el.style.display = "none";
+            el.volume = volumeRef.current / 100;
+            hostAudioElRef.current = el;
             document.body.appendChild(el);
           }
         }
       );
-      room.on(RoomEvent.TrackUnsubscribed, (track: RemoteTrack) => {
-        if (track.kind === Track.Kind.Audio) {
-          track.detach().forEach((el) => el.remove());
+      room.on(
+        RoomEvent.TrackUnsubscribed,
+        (
+          track: RemoteTrack,
+          _pub: RemoteTrackPublication,
+          participant: RemoteParticipant
+        ) => {
+          if (participant?.identity?.startsWith("lemonslice-")) {
+            // Off the shared host stream; detachTrack() keeps the
+            // remaining track playing on the same element.
+            track.detach();
+            if (track.kind === Track.Kind.Video) setHostVideo(false);
+            return;
+          }
+          if (track.kind === Track.Kind.Audio) {
+            track.detach().forEach((el) => el.remove());
+            if (
+              hostAudioElRef.current &&
+              !document.body.contains(hostAudioElRef.current)
+            ) {
+              hostAudioElRef.current = null;
+            }
+          }
         }
-      });
+      );
       room.on(RoomEvent.Disconnected, () => {
         if (roomRef.current === room) {
           roomRef.current = null;
@@ -588,6 +667,41 @@ export default function LandscapingDemoCallPage() {
     if (!room || !trimmed) return;
     try {
       await room.localParticipant.sendText(trimmed, { topic: "lk.chat" });
+    } catch {
+      /* the host may have ended the call */
+    }
+  }, []);
+
+  // YES/NO are CLICK-ONLY (Naydu's standing rule, from the Boley
+  // call): the buttons send on a dedicated data topic the type box
+  // can never reach, so a typed "yes"/"no" in lk.chat is never an
+  // answer — free typing is for name/address only. Contract with the
+  // brain: data topic "monte.button", payload exactly "YES" or "NO".
+  const sendButtonAnswer = useCallback(async (answer: "YES" | "NO") => {
+    const room = roomRef.current;
+    if (!room) return;
+    try {
+      await room.localParticipant.publishData(
+        new TextEncoder().encode(answer),
+        { reliable: true, topic: "monte.button" }
+      );
+    } catch {
+      /* the host may have ended the call */
+    }
+  }, []);
+
+  // Calendar pick: same data-packet mechanism as the YES/NO buttons.
+  // Contract with the brain: topic "monte.pick", payload a JSON
+  // string {"type":"slot","date":"YYYY-MM-DD","time":"9:00 AM"} —
+  // the tapped slot is the slot that gets booked.
+  const sendSlotPick = useCallback(async (date: string, time: string) => {
+    const room = roomRef.current;
+    if (!room) return;
+    try {
+      await room.localParticipant.publishData(
+        new TextEncoder().encode(JSON.stringify({ type: "slot", date, time })),
+        { reliable: true, topic: "monte.pick" }
+      );
     } catch {
       /* the host may have ended the call */
     }
@@ -1510,7 +1624,7 @@ export default function LandscapingDemoCallPage() {
                 }}
               >
                 <button
-                  onClick={() => void sendText("YES")}
+                  onClick={() => void sendButtonAnswer("YES")}
                   disabled={phase !== "live"}
                   style={{
                     background:
@@ -1528,7 +1642,7 @@ export default function LandscapingDemoCallPage() {
                   {t.yes}
                 </button>
                 <button
-                  onClick={() => void sendText("NO")}
+                  onClick={() => void sendButtonAnswer("NO")}
                   disabled={phase !== "live"}
                   style={{
                     background: "linear-gradient(180deg, #e05252, #b02525)",
@@ -1596,6 +1710,34 @@ export default function LandscapingDemoCallPage() {
                 >
                   {phase === "connecting" ? t.connecting : t.end}
                 </button>
+                <label
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    color: "#f2f7f2",
+                    fontWeight: 800,
+                    fontSize: 14,
+                    letterSpacing: 0.4,
+                  }}
+                >
+                  {t.volume}
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={volume}
+                    aria-label={t.volume}
+                    disabled={phase !== "live"}
+                    onChange={(e) => {
+                      const v = Number(e.target.value);
+                      setVolume(v);
+                      applyVolume(v);
+                    }}
+                    style={{ width: 110, accentColor: "#d4a017" }}
+                  />
+                </label>
               </div>
             </div>
 
@@ -1648,7 +1790,10 @@ export default function LandscapingDemoCallPage() {
                 const resultUp = Boolean(
                   board?.result?.photo || board?.result?.service
                 );
-                if (frameUp || resultUp) return null;
+                const calendarUp = Boolean(
+                  board?.calendar?.days && board.calendar.days.length > 0
+                );
+                if (frameUp || resultUp || calendarUp) return null;
                 const grid = (board?.services ?? []).filter(
                   (row) => row?.service && row?.photo
                 );
@@ -1757,6 +1902,156 @@ export default function LandscapingDemoCallPage() {
                 }
                 return null;
               })()}
+              {/* Materials result — the finished look: once the caller
+                  has picked a service and a material, the worker
+                  publishes board.result and the finished-work photo
+                  goes BIG here (the services grid above has already
+                  yielded to it). board.result.photo is rendered
+                  EXACTLY as the worker published it — no path
+                  remapping — e.g. installation publishes
+                  /result-installation-sod_planting.jpg,
+                  /result-installation-stone_pavers.jpg or
+                  /result-installation-planting_stone_mix.jpg.
+                  Suppressed only while the satellite-frame
+                  confirmation is genuinely up (same condition that
+                  renders it below) — the installation flow has no
+                  measurement, so nothing suppresses it there. */}
+              {(() => {
+                const frameUp = Boolean(
+                  (board?.measurement?.status ===
+                    "awaiting_frame_confirmation" ||
+                    board?.stage === "confirming_frame") &&
+                    board?.measurement?.frame?.imagery_url
+                );
+                const calendarUp = Boolean(
+                  board?.calendar?.days && board.calendar.days.length > 0
+                );
+                if (frameUp || calendarUp || !board?.result?.photo)
+                  return null;
+                const resultName =
+                  lang === "es" ? board.result.nameEs : board.result.nameEn;
+                return (
+                  <div style={{ marginTop: 12 }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={board.result.photo}
+                      alt={resultName || board.result.service || ""}
+                      style={{
+                        width: "100%",
+                        display: "block",
+                        borderRadius: 12,
+                        border: "3px solid #d4a017",
+                        boxShadow:
+                          "0 0 0 2px rgba(212,160,23,0.45), 0 6px 18px rgba(0,0,0,0.45)",
+                      }}
+                    />
+                    {resultName && (
+                      <div
+                        style={{
+                          fontSize: 20,
+                          fontWeight: 900,
+                          marginTop: 8,
+                          color: "#ffd43b",
+                        }}
+                      >
+                        {resultName}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+              {/* Live booking calendar: while the worker publishes
+                  board.calendar, the caller SEES the days and taps a
+                  slot — the tapped slot is what gets booked. Focus
+                  block like the frame confirmation and the result:
+                  it takes the board while up (the grid above has
+                  yielded) and disappears once the brain clears it
+                  and publishes the booking. Unavailable slots are
+                  greyed and not tappable. */}
+              {(() => {
+                const frameUp = Boolean(
+                  (board?.measurement?.status ===
+                    "awaiting_frame_confirmation" ||
+                    board?.stage === "confirming_frame") &&
+                    board?.measurement?.frame?.imagery_url
+                );
+                const days = (board?.calendar?.days ?? []).filter(
+                  (d) => d?.date && d?.slots && d.slots.length > 0
+                );
+                if (frameUp || days.length === 0) return null;
+                return (
+                  <div style={{ marginTop: 12 }}>
+                    <div
+                      style={{
+                        fontSize: 13,
+                        color: GOLD_LIGHT,
+                        fontWeight: 800,
+                        letterSpacing: 1.4,
+                      }}
+                    >
+                      {t.pickDayTime}
+                    </div>
+                    {days.map((day) => (
+                      <div key={day.date} style={{ marginTop: 12 }}>
+                        <div
+                          style={{
+                            fontSize: 16,
+                            fontWeight: 900,
+                            color: "#ffffff",
+                          }}
+                        >
+                          {lang === "es" ? day.labelEs : day.labelEn}
+                        </div>
+                        <div
+                          style={{
+                            display: "flex",
+                            flexWrap: "wrap",
+                            gap: 8,
+                            marginTop: 8,
+                          }}
+                        >
+                          {(day.slots ?? []).map((slot) => {
+                            const available = slot.available !== false;
+                            return (
+                              <button
+                                key={`${day.date}-${slot.time}`}
+                                disabled={!available}
+                                onClick={() =>
+                                  available &&
+                                  day.date &&
+                                  slot.time &&
+                                  void sendSlotPick(day.date, slot.time)
+                                }
+                                style={{
+                                  padding: "9px 14px",
+                                  borderRadius: 999,
+                                  border: available
+                                    ? "1px solid rgba(255,255,255,0.22)"
+                                    : "1px solid rgba(255,255,255,0.08)",
+                                  background: available
+                                    ? "linear-gradient(180deg, #3cb54f, #1f7a33)"
+                                    : "rgba(120,120,120,0.25)",
+                                  color: available ? "#fff" : "#9a9a9a",
+                                  fontWeight: 800,
+                                  fontSize: 14,
+                                  cursor: available
+                                    ? "pointer"
+                                    : "not-allowed",
+                                  textDecoration: available
+                                    ? "none"
+                                    : "line-through",
+                                }}
+                              >
+                                {slot.time}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
               {board?.measuring && (
                 <p style={{ fontWeight: 800, color: "#ffd43b" }}>
                   {t.measuring}
@@ -1765,9 +2060,9 @@ export default function LandscapingDemoCallPage() {
               {/* No-parcel (international) path: the worker publishes the
                   satellite frame and waits — the caller confirms the lot
                   outline with the same YES / NO taps used everywhere else
-                  (YES sends through sendText; the brain re-measures with
-                  frame_confirmed=true; NO falls back to an on-site
-                  estimate). Rendering only; no new wiring. */}
+                  (the taps send on the "monte.button" data topic; the
+                  brain re-measures with frame_confirmed=true; NO falls
+                  back to an on-site estimate). Rendering only. */}
               {(board?.measurement?.status ===
                 "awaiting_frame_confirmation" ||
                 board?.stage === "confirming_frame") &&
@@ -1885,6 +2180,16 @@ export default function LandscapingDemoCallPage() {
                   }}
                 >
                   {t.booked}
+                  {(board.booking?.date || board.booking?.time) && (
+                    <>
+                      <br />
+                      {board.booking?.date}
+                      {board.booking?.date && board.booking?.time
+                        ? " — "
+                        : ""}
+                      {board.booking?.time}
+                    </>
+                  )}
                 </p>
               )}
             </aside>
