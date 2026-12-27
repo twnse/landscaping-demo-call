@@ -20,14 +20,19 @@ import {
  * through the same chat channel. Calls are PAUSED until Naydu opens them:
  * the token route fails closed and this page shows its Coming Soon state.
  *
- * Landing design (Dec 27 rebuild): a real-business page, modeled on
- * real Georgia landscaping company sites — flat warm cream, a photo
- * hero with Garden Rosa (her kept art, as-is), the final Monte Alegre
- * logo on its cream plaque inside the call card directly above the
- * Start button, then plain sections below: services with real photos,
- * how the call works, areas served, footer. No gradients, no glass —
- * printed-brochure confidence. Type echoes her logo: Playfair Display
- * serif headlines, Manrope for the rest.
+ * Landing design (Dec 27 rebuild): a real-business page — flat warm
+ * cream, a photo hero with Garden Rosa (her kept art, as-is), the
+ * final Monte Alegre logo on its cream plaque inside the call card
+ * directly above the Start button. No gradients, no glass —
+ * printed-brochure confidence. Type echoes her logo: Playfair
+ * Display serif headlines, Manrope for the rest.
+ *
+ * Purpose (Naydu, Dec 27): this page does NOT sell landscaping
+ * services. It is a working DEMO of the platform — Live Video Sales
+ * Host — with Monte Alegre as the example business. The sections
+ * below the hero sell the CALL: what the host does on it, how it
+ * works, and that it works anywhere in the world. There is no
+ * service area; the platform is worldwide.
  */
 
 type Lang = "en" | "es";
@@ -41,6 +46,21 @@ type BoardState = {
     sqft?: number | null;
     verify_on_site?: boolean;
     note?: string;
+    /* Fields the worker's snapshot actually carries (camelCase):
+       turf sizes in both units, the market, and — for the no-parcel
+       international path — the satellite frame the caller confirms. */
+    turfSqft?: number | null;
+    turfSqm?: number | null;
+    areaUnit?: string;
+    market?: string;
+    frame?: {
+      imagery_url?: string;
+      bbox?: number[];
+      center_lon?: number;
+      center_lat?: number;
+      width_px?: number;
+      height_px?: number;
+    } | null;
   } | null;
   quote?: {
     service_label?: string;
@@ -72,6 +92,9 @@ const COPY = {
     waiting: "Your address, lawn size and price will appear here as we go.",
     address: "ADDRESS",
     measuring: "MEASURING YOUR LAWN…",
+    frameTitle: "YOUR PROPERTY, FROM SATELLITE",
+    framePrompt:
+      "Is this your lot? Tap YES and Rosa measures it — or NO, and she will arrange an on-site estimate instead.",
     lawnSize: "LAWN SIZE",
     sqft: "sq ft",
     verify: "Partly hidden by trees — verified on site",
@@ -85,20 +108,26 @@ const COPY = {
     send: "Send",
     pausedMsg: "Demo calls are paused right now.",
     failedMsg: "The call could not be started. Please try again.",
-    servicesEyebrow: "WHAT WE DO",
-    servicesTitle: "Our Services",
-    svcLawn: "Lawn Care",
-    svcLawnText:
-      "Mowing, edging and seasonal cleanups on a regular schedule, so the yard always looks kept.",
-    svcHard: "Hardscaping",
-    svcHardText:
-      "Retaining walls, stone borders and built features that hold up to Georgia clay and summer storms.",
-    svcBeds: "Garden & Flower Beds",
-    svcBedsText:
-      "Fresh mulch, trimmed shrubs and seasonal color, planted where it will actually thrive.",
-    svcPatio: "Patios & Stone Paths",
-    svcPatioText:
-      "Paver patios and stone walkways that turn the yard into a place you use every day.",
+    servicesEyebrow: "WHAT THE CALL DOES",
+    servicesTitle: "What Rosa Does on This Call",
+    capGreets: "Greets them face to face",
+    capGreetsText:
+      "Your customer lands on a page like this one and meets Rosa on live video — a real conversation, not a form to fill in.",
+    capAsks: "Asks the right questions",
+    capAsksText:
+      "Rosa asks what the job needs, and the customer shows her the property on their own camera.",
+    capMeasures: "Measures live from satellite",
+    capMeasuresText:
+      "She pulls up the satellite view and measures the lawn while the customer watches — no site visit needed for the number.",
+    capPrices: "Prices it on the call",
+    capPricesText:
+      "The price comes from the business's own price list, given on the spot — never a “we'll get back to you.”",
+    capBooks: "Books the job",
+    capBooksText:
+      "If the customer says yes, the job is booked before they hang up, with the day and time confirmed.",
+    capLead: "Sends the lead instantly",
+    capLeadText:
+      "The moment the call ends, the business has the customer's name, number and job details — WhatsApp-ready.",
     howTitle: "How the Call Works",
     step1Title: "Meet Rosa on video",
     step1Text:
@@ -111,13 +140,21 @@ const COPY = {
       "You hear the price on the spot and book the work — no waiting days for a callback or a quote in the mail.",
     howNote:
       "Most calls take about fifteen minutes. Keep your camera on so Rosa can see the yard with you.",
-    areaTitle: "Areas We Serve",
-    areaText:
-      "Monte Alegre is based in Canton, Georgia, and serves Woodstock, Holly Springs, Ball Ground, Waleska, Acworth, Kennesaw and Marietta — and the neighborhoods in between.",
+    worldEyebrow: "NO SERVICE AREA",
+    worldTitle: "Anywhere in the World",
+    worldText:
+      "This call does not stop at a city line. It runs in English and Spanish today, and it works for customers in any country — each business gets its own host, its own language, its own prices and its own currency. If your customers have a phone, they can be on this call.",
+    world1Title: "English & Spanish",
+    world1Text: "Live today, in both languages — the customer picks.",
+    world2Title: "Any country",
+    world2Text:
+      "No service area, no borders. A phone and a signal are all it takes.",
+    world3Title: "Your prices, your currency",
+    world3Text:
+      "Every business sets its own prices, and the host quotes in that business's currency.",
     footerName: "MONTE ALEGRE LANDSCAPING AND HARDSCAPING",
-    footerLine:
-      "Lawn care, hardscaping, garden beds, patios and stone paths.",
-    footerPlace: "Canton, Georgia",
+    footerLine: "A live demo of Live Video Sales Host.",
+    footerPlace: "Video sales calls for businesses, worldwide.",
     qrCaption: "Scan to take this page to your phone",
   },
   es: {
@@ -136,6 +173,9 @@ const COPY = {
     waiting: "Su dirección, el tamaño del césped y el precio aparecerán aquí.",
     address: "DIRECCIÓN",
     measuring: "MIDIENDO SU CÉSPED…",
+    frameTitle: "SU PROPIEDAD, DESDE EL SATÉLITE",
+    framePrompt:
+      "¿Es este su lote? Toque SÍ y Rosa lo mide — o NO, y ella coordinará una estimación en el sitio.",
     lawnSize: "TAMAÑO DEL CÉSPED",
     sqft: "pies cuadrados",
     verify: "Parcialmente oculto por árboles — se verifica en el sitio",
@@ -149,20 +189,26 @@ const COPY = {
     send: "Enviar",
     pausedMsg: "Las llamadas de demostración están en pausa ahora.",
     failedMsg: "La llamada no pudo iniciar. Inténtelo de nuevo.",
-    servicesEyebrow: "LO QUE HACEMOS",
-    servicesTitle: "Nuestros Servicios",
-    svcLawn: "Cuidado del Césped",
-    svcLawnText:
-      "Corte, bordes y limpiezas de temporada en un horario regular, para que el jardín siempre se vea cuidado.",
-    svcHard: "Hardscaping",
-    svcHardText:
-      "Muros de contención, bordes de piedra y estructuras que resisten la arcilla de Georgia y las tormentas de verano.",
-    svcBeds: "Jardines y Camas de Flores",
-    svcBedsText:
-      "Mantillo fresco, arbustos podados y color de temporada, plantado donde realmente va a prosperar.",
-    svcPatio: "Patios y Caminos de Piedra",
-    svcPatioText:
-      "Patios de adoquín y caminos de piedra que convierten el jardín en un lugar que se usa todos los días.",
+    servicesEyebrow: "LO QUE HACE LA LLAMADA",
+    servicesTitle: "Lo Que Hace Rosa en Esta Llamada",
+    capGreets: "Saluda cara a cara",
+    capGreetsText:
+      "Su cliente llega a una página como esta y conoce a Rosa por video en vivo — una conversación real, no un formulario.",
+    capAsks: "Hace las preguntas correctas",
+    capAsksText:
+      "Rosa pregunta qué necesita el trabajo, y el cliente le muestra la propiedad con su propia cámara.",
+    capMeasures: "Mide en vivo por satélite",
+    capMeasuresText:
+      "Ella abre la vista satelital y mide el césped mientras el cliente mira — sin visita previa para dar el número.",
+    capPrices: "Da el precio en la llamada",
+    capPricesText:
+      "El precio sale de la lista de precios del propio negocio, dado al momento — nunca un “le avisamos después.”",
+    capBooks: "Agenda el trabajo",
+    capBooksText:
+      "Si el cliente dice que sí, el trabajo queda agendado antes de colgar, con el día y la hora confirmados.",
+    capLead: "Envía el contacto al instante",
+    capLeadText:
+      "Al terminar la llamada, el negocio ya tiene el nombre, el número y los detalles del trabajo del cliente — listo para WhatsApp.",
     howTitle: "Cómo Funciona la Llamada",
     step1Title: "Conozca a Rosa por video",
     step1Text:
@@ -175,13 +221,21 @@ const COPY = {
       "Usted escucha el precio al momento y agenda el trabajo — sin esperar días una devolución de llamada ni una cotización por correo.",
     howNote:
       "La mayoría de las llamadas duran unos quince minutos. Mantenga su cámara encendida para que Rosa pueda ver el jardín con usted.",
-    areaTitle: "Áreas que Servimos",
-    areaText:
-      "Monte Alegre está en Canton, Georgia, y sirve Woodstock, Holly Springs, Ball Ground, Waleska, Acworth, Kennesaw y Marietta — y los vecindarios entre ellos.",
+    worldEyebrow: "SIN ÁREA DE SERVICIO",
+    worldTitle: "En Cualquier Parte del Mundo",
+    worldText:
+      "Esta llamada no se detiene en el límite de una ciudad. Funciona en inglés y español hoy, y sirve para clientes en cualquier país — cada negocio tiene su propia anfitriona, su propio idioma, sus propios precios y su propia moneda. Si sus clientes tienen un teléfono, pueden estar en esta llamada.",
+    world1Title: "Inglés y español",
+    world1Text: "En vivo hoy, en ambos idiomas — el cliente elige.",
+    world2Title: "Cualquier país",
+    world2Text:
+      "Sin área de servicio, sin fronteras. Un teléfono y señal es todo lo que se necesita.",
+    world3Title: "Sus precios, su moneda",
+    world3Text:
+      "Cada negocio pone sus propios precios, y la anfitriona cotiza en la moneda de ese negocio.",
     footerName: "MONTE ALEGRE LANDSCAPING AND HARDSCAPING",
-    footerLine:
-      "Cuidado del césped, hardscaping, jardines, patios y caminos de piedra.",
-    footerPlace: "Canton, Georgia",
+    footerLine: "Una demostración en vivo de Live Video Sales Host.",
+    footerPlace: "Llamadas de ventas por video para negocios, en todo el mundo.",
     qrCaption: "Escanee para llevar esta página a su teléfono",
   },
 } as const;
@@ -233,7 +287,15 @@ const DISPLAY_FONT =
   "var(--font-display), 'Playfair Display', Georgia, 'Times New Roman', serif";
 
 export default function LandscapingDemoCallPage() {
-  const [lang, setLang] = useState<Lang>("en");
+  // Default to the visitor's browser language (Spanish browsers land
+  // on the Spanish page — the demo is offered internationally); the
+  // EN/ES toggle still overrides at any time.
+  const [lang, setLang] = useState<Lang>(() =>
+    typeof navigator !== "undefined" &&
+    (navigator.language || "").toLowerCase().startsWith("es")
+      ? "es"
+      : "en"
+  );
   const [paused, setPaused] = useState<boolean | null>(null);
   const [phase, setPhase] = useState<"idle" | "connecting" | "live" | "ended">(
     "idle"
@@ -462,7 +524,7 @@ export default function LandscapingDemoCallPage() {
         }
         .ma-services { background: #ffffff; }
         .ma-how { background: #faf5e9; border-top: 1px solid #e7ddc4; }
-        .ma-area { background: #ffffff; }
+        .ma-world { background: #ffffff; }
         .ma-wrap { max-width: 1180px; margin: 0 auto; }
         .ma-eyebrow {
           color: #96700f;
@@ -482,7 +544,7 @@ export default function LandscapingDemoCallPage() {
         }
         .ma-grid {
           display: grid;
-          grid-template-columns: repeat(4, 1fr);
+          grid-template-columns: repeat(3, 1fr);
           gap: 22px;
         }
         .ma-card {
@@ -511,6 +573,20 @@ export default function LandscapingDemoCallPage() {
           font-size: 15px;
           line-height: 1.55;
         }
+        /* The sixth capability card is a solid monte-green block —
+           the lead landing in the business's hands. */
+        .ma-card-solid {
+          background: #0c4a2a;
+          border-color: #0c4a2a;
+          display: flex;
+        }
+        .ma-card-solid .ma-card-body {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+        }
+        .ma-card-solid h3 { color: #f5c542; }
+        .ma-card-solid p { color: #eef3e4; }
         .ma-steps {
           display: grid;
           grid-template-columns: repeat(3, 1fr);
@@ -546,20 +622,35 @@ export default function LandscapingDemoCallPage() {
           color: #6b6350;
           font-size: 15px;
         }
-        .ma-band { background: #ffffff; }
-        .ma-band img {
-          width: 100%;
-          height: 330px;
-          object-fit: cover;
-          object-position: 50% 55%;
-          display: block;
-        }
-        .ma-area p {
-          font-size: 17px;
+        .ma-world .ma-lede {
+          font-size: 18px;
           line-height: 1.7;
           color: #41493c;
-          max-width: 780px;
+          max-width: 820px;
           margin: 0;
+        }
+        .ma-world-points {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 30px;
+          margin-top: 36px;
+        }
+        .ma-world-point {
+          border-top: 3px solid #b8860b;
+          padding-top: 14px;
+        }
+        .ma-world-point h3 {
+          font-family: var(--font-display), 'Playfair Display', Georgia, serif;
+          font-size: 20px;
+          color: #0c4a2a;
+          margin: 0 0 6px;
+          font-weight: 700;
+        }
+        .ma-world-point p {
+          margin: 0;
+          color: #41493c;
+          font-size: 15.5px;
+          line-height: 1.6;
         }
         .ma-footer {
           background: #0b3d24;
@@ -628,8 +719,8 @@ export default function LandscapingDemoCallPage() {
           }
           .ma-hero-content { padding: 28px 22px 44px; }
           .ma-steps { grid-template-columns: 1fr; }
+          .ma-world-points { grid-template-columns: 1fr; }
           .ma-section { padding: 52px 22px; }
-          .ma-band img { height: 220px; }
         }
         @media (max-width: 560px) {
           .ma-grid { grid-template-columns: 1fr; }
@@ -865,7 +956,9 @@ export default function LandscapingDemoCallPage() {
           </div>
         </section>
 
-        {/* Services — real photos, plain cards, like a real landscaper's site */}
+        {/* What the call does — this page sells the platform (Live Video
+            Sales Host), not landscaping. Monte Alegre is the example
+            business; these are the host's capabilities on the call. */}
         <section className="ma-section ma-services">
           <div className="ma-wrap">
             <div className="ma-eyebrow">{t.servicesEyebrow}</div>
@@ -875,31 +968,48 @@ export default function LandscapingDemoCallPage() {
                 {
                   img: "/photo-lawn.jpg",
                   alt: "A freshly mowed, striped lawn in front of a suburban home",
-                  title: t.svcLawn,
-                  text: t.svcLawnText,
-                },
-                {
-                  img: "/photo-hardscape.jpg",
-                  alt: "A paver patio with a stone-edged water feature in a backyard",
-                  title: t.svcHard,
-                  text: t.svcHardText,
+                  title: t.capGreets,
+                  text: t.capGreetsText,
                 },
                 {
                   img: "/photo-beds.jpg",
                   alt: "Garden beds with shrubs and flowers around a green lawn",
-                  title: t.svcBeds,
-                  text: t.svcBedsText,
+                  title: t.capAsks,
+                  text: t.capAsksText,
+                },
+                {
+                  img: "/photo-patio.jpg",
+                  alt: "A flagstone garden patio with stone benches and planting",
+                  title: t.capMeasures,
+                  text: t.capMeasuresText,
+                },
+                {
+                  img: "/photo-hardscape.jpg",
+                  alt: "A paver patio with a stone-edged water feature in a backyard",
+                  title: t.capPrices,
+                  text: t.capPricesText,
                 },
                 {
                   img: "/photo-path.jpg",
                   alt: "A stone walkway with a river-rock border along a fence",
-                  title: t.svcPatio,
-                  text: t.svcPatioText,
+                  title: t.capBooks,
+                  text: t.capBooksText,
+                },
+                {
+                  img: "",
+                  alt: "",
+                  title: t.capLead,
+                  text: t.capLeadText,
                 },
               ].map((s) => (
-                <article className="ma-card" key={s.img}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={s.img} alt={s.alt} />
+                <article
+                  className={s.img ? "ma-card" : "ma-card ma-card-solid"}
+                  key={s.title}
+                >
+                  {s.img && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={s.img} alt={s.alt} />
+                  )}
                   <div className="ma-card-body">
                     <h3>{s.title}</h3>
                     <p>{s.text}</p>
@@ -931,20 +1041,24 @@ export default function LandscapingDemoCallPage() {
           </div>
         </section>
 
-        {/* Full-width real photo band */}
-        <div className="ma-band" aria-hidden>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/photo-patio.jpg"
-            alt=""
-          />
-        </div>
-
-        {/* Service area — the way real local companies list it */}
-        <section className="ma-section ma-area">
+        {/* Worldwide — the platform has no service area */}
+        <section className="ma-section ma-world">
           <div className="ma-wrap">
-            <h2 className="ma-h2">{t.areaTitle}</h2>
-            <p>{t.areaText}</p>
+            <div className="ma-eyebrow">{t.worldEyebrow}</div>
+            <h2 className="ma-h2">{t.worldTitle}</h2>
+            <p className="ma-lede">{t.worldText}</p>
+            <div className="ma-world-points">
+              {[
+                { title: t.world1Title, text: t.world1Text },
+                { title: t.world2Title, text: t.world2Text },
+                { title: t.world3Title, text: t.world3Text },
+              ].map((w) => (
+                <div className="ma-world-point" key={w.title}>
+                  <h3>{w.title}</h3>
+                  <p>{w.text}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -1264,6 +1378,50 @@ export default function LandscapingDemoCallPage() {
                   {t.measuring}
                 </p>
               )}
+              {/* No-parcel (international) path: the worker publishes the
+                  satellite frame and waits — the caller confirms the lot
+                  outline with the same YES / NO taps used everywhere else
+                  (YES sends through sendText; the brain re-measures with
+                  frame_confirmed=true; NO falls back to an on-site
+                  estimate). Rendering only; no new wiring. */}
+              {(board?.measurement?.status ===
+                "awaiting_frame_confirmation" ||
+                board?.stage === "confirming_frame") &&
+                board?.measurement?.frame?.imagery_url && (
+                  <div style={{ marginTop: 12 }}>
+                    <div
+                      style={{
+                        fontSize: 12,
+                        color: GOLD_LIGHT,
+                        fontWeight: 800,
+                        letterSpacing: 1.4,
+                      }}
+                    >
+                      {t.frameTitle}
+                    </div>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={board.measurement.frame.imagery_url}
+                      alt={t.frameTitle}
+                      style={{
+                        width: "100%",
+                        display: "block",
+                        marginTop: 8,
+                        borderRadius: 12,
+                        border: "1px solid rgba(212,160,23,0.5)",
+                      }}
+                    />
+                    <p
+                      style={{
+                        color: "#f2f7f2",
+                        fontWeight: 600,
+                        marginBottom: 0,
+                      }}
+                    >
+                      {t.framePrompt}
+                    </p>
+                  </div>
+                )}
               {board?.measurement?.sqft != null && (
                 <div style={{ marginTop: 12 }}>
                   <div
