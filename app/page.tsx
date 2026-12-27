@@ -1572,6 +1572,10 @@ export default function LandscapingDemoCallPage() {
                   borderRadius: 20,
                   overflow: "hidden",
                   aspectRatio: "16 / 10",
+                  // Host frame capped at 480px wide (~300px tall at
+                  // 16:10) so Rosa stays near her native stream size;
+                  // 100% keeps it inside the column on small screens.
+                  width: "min(480px, 100%)",
                   border: "1px solid rgba(212,160,23,0.5)",
                   boxShadow: "0 26px 60px rgba(0,0,0,0.6)",
                 }}
