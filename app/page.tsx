@@ -100,6 +100,22 @@ type BoardState = {
     nameEs?: string;
     photo?: string;
   } | null;
+  /* The materials picker (worker snapshot field, published only
+     while Rosa is in the materials step; null/absent otherwise):
+     the material options for the chosen service, each with its
+     photo — the caller taps one and the pick goes back on the
+     "monte.pick" data topic. Yields to the frame confirmation, the
+     calendar, and the result block; takes the board over the
+     services grid while it is up. */
+  materials?: {
+    service?: string | null;
+    options?: Array<{
+      key?: string;
+      nameEn?: string;
+      nameEs?: string;
+      photo?: string;
+    }>;
+  } | null;
   /* The live booking calendar (worker snapshot field, published
      only while Rosa awaits the caller's pick; null/absent once the
      pick is made and the booking is published). Demo slot inventory
@@ -173,6 +189,7 @@ const COPY = {
     send: "Send",
     volume: "Volume",
     pickDayTime: "PICK YOUR DAY AND TIME",
+    pickMaterial: "CHOOSE YOUR MATERIAL",
     pausedMsg: "Demo calls are paused right now.",
     failedMsg: "The call could not be started. Please try again.",
     headline: "MONTE ALEGRE LIVE AI CALL",
@@ -275,6 +292,7 @@ const COPY = {
     send: "Enviar",
     volume: "Volumen",
     pickDayTime: "ELIJA SU DÍA Y HORA",
+    pickMaterial: "ELIJA SU MATERIAL",
     pausedMsg: "Las llamadas de demostración están en pausa ahora.",
     failedMsg: "La llamada no pudo iniciar. Inténtelo de nuevo.",
     headline: "MONTE ALEGRE LLAMADA CON IA EN VIVO",
@@ -706,6 +724,29 @@ export default function LandscapingDemoCallPage() {
       /* the host may have ended the call */
     }
   }, []);
+
+  // Material pick: same data topic and mechanism as the calendar
+  // pick. Contract with the brain: topic "monte.pick", payload a
+  // JSON string {"type":"material","service":"<service>",
+  // "material":"<key>"} — the tapped card is the material Rosa
+  // prices and shows the finished look for.
+  const sendMaterialPick = useCallback(
+    async (service: string, material: string) => {
+      const room = roomRef.current;
+      if (!room) return;
+      try {
+        await room.localParticipant.publishData(
+          new TextEncoder().encode(
+            JSON.stringify({ type: "material", service, material })
+          ),
+          { reliable: true, topic: "monte.pick" }
+        );
+      } catch {
+        /* the host may have ended the call */
+      }
+    },
+    []
+  );
 
   const inCall = phase === "live" || phase === "connecting";
 
@@ -1777,9 +1818,10 @@ export default function LandscapingDemoCallPage() {
                   photo, name, and the offer written under the picture.
                   The service Rosa is naming right now (show_service)
                   lights up with the gold border. Rendering only. The
-                  satellite-frame confirmation and the result block
-                  take the board when they are up, so the grid yields
-                  to them and returns after. */}
+                  satellite-frame confirmation, the calendar, the
+                  result block and the materials picker take the board
+                  when they are up, so the grid yields to them and
+                  returns after. */}
               {(() => {
                 const frameUp = Boolean(
                   (board?.measurement?.status ===
@@ -1793,7 +1835,14 @@ export default function LandscapingDemoCallPage() {
                 const calendarUp = Boolean(
                   board?.calendar?.days && board.calendar.days.length > 0
                 );
-                if (frameUp || resultUp || calendarUp) return null;
+                const materialsUp = Boolean(
+                  board?.materials?.service &&
+                    (board?.materials?.options ?? []).some(
+                      (o) => o?.key && o?.photo
+                    )
+                );
+                if (frameUp || resultUp || calendarUp || materialsUp)
+                  return null;
                 const grid = (board?.services ?? []).filter(
                   (row) => row?.service && row?.photo
                 );
@@ -1957,6 +2006,107 @@ export default function LandscapingDemoCallPage() {
                         {resultName}
                       </div>
                     )}
+                  </div>
+                );
+              })()}
+              {/* Materials picker: while Rosa is in the materials
+                  step the worker publishes board.materials — the
+                  material options for the chosen service, each a
+                  photo card with its name under it. The caller taps
+                  a card and the pick goes back on the "monte.pick"
+                  topic ({"type":"material",...}), same channel as
+                  the calendar pick. Priority: the frame
+                  confirmation, the calendar and the result block
+                  take the board over this picker — when the result
+                  fires, the finished picture takes the board — and
+                  this picker takes the board over the services
+                  grid (which has already yielded above). */}
+              {(() => {
+                const frameUp = Boolean(
+                  (board?.measurement?.status ===
+                    "awaiting_frame_confirmation" ||
+                    board?.stage === "confirming_frame") &&
+                    board?.measurement?.frame?.imagery_url
+                );
+                const calendarUp = Boolean(
+                  board?.calendar?.days && board.calendar.days.length > 0
+                );
+                const resultUp = Boolean(
+                  board?.result?.photo || board?.result?.service
+                );
+                if (frameUp || calendarUp || resultUp) return null;
+                const service = board?.materials?.service;
+                const options = (board?.materials?.options ?? []).filter(
+                  (o) => o?.key && o?.photo
+                );
+                if (!service || options.length === 0) return null;
+                return (
+                  <div style={{ marginTop: 12 }}>
+                    <div
+                      style={{
+                        fontSize: 13,
+                        color: GOLD_LIGHT,
+                        fontWeight: 800,
+                        letterSpacing: 1.4,
+                      }}
+                    >
+                      {t.pickMaterial}
+                    </div>
+                    <div
+                      style={{
+                        marginTop: 10,
+                        display: "grid",
+                        gridTemplateColumns: "1fr 1fr",
+                        gap: 10,
+                      }}
+                    >
+                      {options.map((option) => {
+                        const name =
+                          lang === "es" ? option.nameEs : option.nameEn;
+                        return (
+                          <button
+                            key={option.key}
+                            onClick={() =>
+                              option.key &&
+                              void sendMaterialPick(service, option.key)
+                            }
+                            style={{
+                              padding: 0,
+                              textAlign: "left",
+                              font: "inherit",
+                              cursor: "pointer",
+                              borderRadius: 12,
+                              overflow: "hidden",
+                              background: "rgba(6,18,10,0.55)",
+                              border: "1px solid rgba(212,160,23,0.35)",
+                            }}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={option.photo}
+                              alt={name || option.key || ""}
+                              style={{
+                                width: "100%",
+                                display: "block",
+                                aspectRatio: "4 / 3",
+                                objectFit: "cover",
+                              }}
+                            />
+                            <div style={{ padding: "8px 10px 10px" }}>
+                              <div
+                                style={{
+                                  fontSize: 15,
+                                  fontWeight: 900,
+                                  color: "#ffffff",
+                                }}
+                              >
+                                {name}
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 );
               })()}
