@@ -446,6 +446,64 @@ export default function LandscapingDemoCallPage() {
     if (hostAudioElRef.current) hostAudioElRef.current.volume = v;
   }, []);
 
+  // Demo song (Naydu's file, added Dec 28, 2026): plays ONCE at the
+  // start of the call, hard-capped at 3 seconds in the playback code —
+  // the file itself is never trimmed. It lives on its own element,
+  // separate from Rosa's tracks, so it cannot touch her audio attach
+  // or the volume slider, and every failure is swallowed so the song
+  // can never break a call.
+  const songRef = useRef<HTMLAudioElement | null>(null);
+  const songTimerRef = useRef<number | null>(null);
+
+  const stopIntroSong = useCallback(() => {
+    if (songTimerRef.current !== null) {
+      window.clearTimeout(songTimerRef.current);
+      songTimerRef.current = null;
+    }
+    if (songRef.current) {
+      try {
+        songRef.current.pause();
+      } catch {
+        /* already stopped */
+      }
+    }
+  }, []);
+
+  const playIntroSong = useCallback(() => {
+    try {
+      let el = songRef.current;
+      if (!el) {
+        el = new Audio("/monte-alegre-song.mp3");
+        el.preload = "auto";
+        songRef.current = el;
+      }
+      el.currentTime = 0;
+      void el.play().catch(() => {});
+      if (songTimerRef.current !== null) {
+        window.clearTimeout(songTimerRef.current);
+      }
+      songTimerRef.current = window.setTimeout(() => {
+        songTimerRef.current = null;
+        try {
+          el.pause();
+        } catch {
+          /* already stopped */
+        }
+      }, 3000);
+    } catch {
+      /* the song is decoration; never break the call */
+    }
+  }, []);
+
+  // Preload the song so it can start the instant the call connects.
+  useEffect(() => {
+    if (!songRef.current) {
+      const el = new Audio("/monte-alegre-song.mp3");
+      el.preload = "auto";
+      songRef.current = el;
+    }
+  }, []);
+
   useEffect(() => {
     fetch("/api/get-express-token", { cache: "no-store" })
       .then((r) => r.json())
@@ -454,6 +512,7 @@ export default function LandscapingDemoCallPage() {
   }, []);
 
   const endCall = useCallback(async () => {
+    stopIntroSong();
     const room = roomRef.current;
     roomRef.current = null;
     if (room) {
@@ -465,7 +524,7 @@ export default function LandscapingDemoCallPage() {
     }
     setPhase("ended");
     setHostVideo(false);
-  }, []);
+  }, [stopIntroSong]);
 
   const startCall = useCallback(async () => {
     setMessage("");
@@ -585,6 +644,7 @@ export default function LandscapingDemoCallPage() {
         }
       );
       room.on(RoomEvent.Disconnected, () => {
+        stopIntroSong();
         if (roomRef.current === room) {
           roomRef.current = null;
           setPhase("ended");
@@ -592,6 +652,8 @@ export default function LandscapingDemoCallPage() {
       });
       await room.connect(data.serverUrl, data.participantToken);
       await room.startAudio().catch(() => {});
+      // The call has started: the demo song plays now, once, 3s max.
+      playIntroSong();
       await room.localParticipant.setCameraEnabled(true);
       await room.localParticipant.setMicrophoneEnabled(true);
       const camPub = room.localParticipant.getTrackPublication(
@@ -605,7 +667,7 @@ export default function LandscapingDemoCallPage() {
       setPhase("idle");
       setMessage(t.failedMsg);
     }
-  }, [lang, t]);
+  }, [lang, t, playIntroSong, stopIntroSong]);
 
   // $5.99 at the door (Dec 27, 2026 — the Boley pattern): the Start
   // button first opens Stripe Checkout; only a session Stripe verifies
